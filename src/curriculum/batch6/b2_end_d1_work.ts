@@ -1,0 +1,252 @@
+import { assembleVocab, mkSpec, type RawVocab, type SpotTuple } from '../batch5/helpers';
+import type { BatchModuleSpec } from '../batch3/composer';
+import { WORK_FF, WORK_PACKS as P, WORK_SPOTS, WORK_UK_US } from '../batch5/b1_d1_bank';
+
+const B2E_WORK_PACKS: Record<string, RawVocab[]> = {
+  b2e_merit: [
+    ['tangible track record', 'n. phr.', '/ˈtæn.dʒə.bəl ˈtræk ˌrek.ɔːd/', '/ˈtæn.dʒə.bəl ˈtræk ˌrek.ɚd/', 'TAN-gi-ble TRACK re-cord', 'bilan concret et prouvé', 'She brought a tangible track record of turning tense client accounts around.', 'Elle arrivait avec un bilan concret dans le redressement de comptes clients tendus.', 'Très convaincant lors d’un entretien d’augmentation.'],
+    ['pay band', 'n.', '/ˈpeɪ bænd/', '', 'PAY band', 'fourchette salariale / grille de rémunération', 'Could you share the typical pay band for this scope of responsibilities?', 'Pourriez-vous partager la fourchette salariale habituelle pour ce périmètre ?', 'Courant en RH UK/US (US aussi : salary range).'],
+    ['to make a reasoned case', 'v. phr.', '/meɪk ə ˈriː.zənd keɪs/', '', 'MAKE a REA-soned case', 'présenter un argumentaire réfléchi', 'Before asking for a raise, make a reasoned case grounded in recent outcomes.', 'Avant de demander une augmentation, préparez un argumentaire fondé sur des résultats récents.', '« Make a case for » = défendre une demande posément.'],
+    ['measurable impact', 'n. phr.', '/ˈmeʒ.ər.ə.bəl ˈɪm.pækt/', '/ˈmeʒ.ɚ.ə.bəl ˈɪm.pækt/', 'MEA-sur-a-ble IM-pact', 'impact mesurable et visible', 'Highlight two projects where your initiative had a measurable impact on quality.', 'Mettez en avant deux projets où votre initiative a eu un impact mesurable sur la qualité.', 'Remplace avantageusement « big results ».'],
+    ['to benchmark fairly', 'v. phr.', '/ˈbentʃ.mɑːk ˈfeə.li/', '/ˈbentʃ.mɑːrk ˈfer.li/', 'BENCH-mark FAIR-ly', 'comparer équitablement aux pratiques du marché', 'It helps to benchmark your role fairly against comparable positions in the region.', 'Il est utile de situer équitablement votre poste par rapport au marché régional.', 'Usage RH général, sans jargon technique.'],
+  ],
+  b2e_burnout: [
+    ['sustainable pace', 'n. phr.', '/səˈsteɪ.nə.bəl peɪs/', '', 'sus-TAI-na-ble pace', 'rythme soutenable dans la durée', 'A sustainable pace protects both creativity and team morale all year round.', 'Un rythme soutenable protège à la fois la créativité et le moral toute l’année.', 'Clé pour parler d’équilibre vie pro/perso.'],
+    ['to switch off completely', 'v. phr.', '/swɪtʃ ɒf kəmˈpliːt.li/', '/swɪtʃ ɔːf kəmˈpliːt.li/', 'SWITCH off com-PLETE-ly', 'déconnecter véritablement après le travail', 'Taking a walk without my phone helps me switch off completely by seven.', 'Marcher sans téléphone m’aide à déconnecter vraiment dès dix-neuf heures.', 'Phrasal verb naturel ; US aussi : « unplug ».'],
+    ['mental bandwidth', 'n. phr.', '/ˈmen.təl ˈbænd.wɪtθ/', '', 'MEN-tal BAND-width', 'disponibilité mentale / énergie cognitive', 'Honestly, I don’t have the mental bandwidth to take on a fourth committee this month.', 'Honnêtement, je n’ai pas la disponibilité mentale pour un quatrième comité ce mois-ci.', 'Expression courante de la vie de bureau moderne.'],
+    ['early warning signs', 'n. pl.', '/ˈɜː.li ˈwɔː.nɪŋ saɪnz/', '/ˈɝː.li ˈwɔːr.nɪŋ saɪnz/', 'EAR-ly WAR-ning signs', 'signaux précurseurs de fatigue', 'Recognising early warning signs of exhaustion lets you adjust before burnout hits.', 'Repérer tôt les signaux de fatigue permet d’ajuster avant l’épuisement.', 'Prévention bienveillante au travail.'],
+    ['to protect quiet hours', 'v. phr.', '/prəˈtekt ˈkwaɪ.ət ˈaʊəz/', '/prəˈtekt ˈkwaɪ.ət ˈaʊrz/', 'pro-TECT QUI-et hours', 'préserver des créneaux calmes sans réunion', 'Our team protects two quiet hours every Tuesday morning for deep reading.', 'Notre équipe préserve deux heures calmes chaque mardi matin pour lire au calme.', 'Organisation sereine de la semaine.'],
+  ],
+  b2e_followup: [
+    ['clear action points', 'n. pl.', '/klɪər ˈæk.ʃən pɔɪnts/', '/klɪr ˈæk.ʃən pɔɪnts/', 'CLEAR AC-tion points', 'actions concrètes à mener après réunion', 'A brief recap with three clear action points keeps everyone aligned.', 'Un court résumé avec trois actions concrètes garde tout le monde aligné.', 'Indispensable en suivi d’équipe.'],
+    ['gentle nudge', 'n.', '/ˈdʒen.təl nʌdʒ/', '', 'GEN-tle nudge', 'relance douce et courtoise', 'I’m sending a gentle nudge in case my message slipped down your inbox.', 'Je vous fais une petite relance au cas où mon message aurait glissé dans votre boîte.', 'Formule très polie pour relancer sans pression.'],
+    ['mutual sign-off', 'n.', '/ˈmjuː.tʃu.əl ˈsaɪn ɒf/', '/ˈmjuː.tʃu.əl ˈsaɪn ɔːf/', 'MU-tu-al SIGN-off', 'validation conjointe des deux parties', 'Once we have mutual sign-off on the schedule, we can inform the partners.', 'Une fois le calendrier validé conjointement, nous pourrons prévenir les partenaires.', 'Clôt proprement une négociation.'],
+    ['to close the loop', 'v. phr.', '/kləʊz ðə luːp/', '/kloʊz ðə luːp/', 'CLOSE the loop', 'boucler la boucle / confirmer la suite', 'Just writing to close the loop and confirm that the venue is now booked.', 'Je vous écris simplement pour boucler la boucle et confirmer que la salle est réservée.', 'Très naturel en anglais professionnel courant.'],
+    ['agreed next steps', 'n. pl.', '/əˈɡriːd nekst steps/', '', 'a-GREED next steps', 'prochaines étapes convenues ensemble', 'Here is a short note capturing our agreed next steps and target dates.', 'Voici une courte note reprenant nos prochaines étapes convenues et les dates cibles.', 'Clarté appréciée à l’international.'],
+  ],
+  b2e_career_story: [
+    ['pivotal turning point', 'n.', '/ˈpɪv.ə.təl ˈtɜː.nɪŋ pɔɪnt/', '/ˈpɪv.ə.t̬əl ˈtɝː.nɪŋ pɔɪnt/', 'PI-vo-tal TUR-ning point', 'tournant décisif dans un parcours', 'Spending a year abroad was the pivotal turning point in my confidence.', 'Passer un an à l’étranger a été le tournant décisif de mon assurance.', 'Structure un récit de parcours en entretien.'],
+    ['transferable strength', 'n. phr.', '/trænsˈfɜː.rə.bəl streŋθ/', '/trænsˈfɝː.ə.bəl streŋθ/', 'trans-FER-a-ble strength', 'qualité transférable d’un métier à l’autre', 'Calm listening under pressure is a transferable strength in almost any profession.', 'L’écoute calme sous pression est une qualité transférable dans presque tout métier.', 'Essentiel lors d’une reconversion.'],
+    ['to step up voluntarily', 'v. phr.', '/step ʌp ˌvɒl.ənˈter.ə.li/', '/step ʌp ˌvɑː.lənˈter.ə.li/', 'STEP up vol-un-TA-ri-ly', 'prendre l’initiative spontanément', 'When our coordinator fell ill, Hannah stepped up voluntarily to welcome the guests.', 'Quand notre coordinateur est tombé malade, Hannah a pris le relais spontanément.', 'Valorise l’esprit d’équipe sans vantardise.'],
+    ['silver lining', 'n.', '/ˌsɪl.vər ˈlaɪ.nɪŋ/', '/ˌsɪl.vɚ ˈlaɪ.nɪŋ/', 'SIL-ver LI-ning', 'côté positif tiré d’une difficulté', 'The silver lining of that busy season was learning how to prioritise calmly.', 'Le côté positif de cette saison chargée a été d’apprendre à prioriser calmement.', 'Idiome apprécié pour répondre aux questions sur un échec.'],
+    ['quiet reliability', 'n. phr.', '/ˈkwaɪ.ət rɪˌlaɪ.əˈbɪl.ə.ti/', '', 'QUI-et re-li-a-BI-li-ty', 'fiabilité discrète et constante', 'Colleagues often value quiet reliability far more than loud promises.', 'Les collègues apprécient souvent une fiabilité discrète bien plus que les grandes promesses.', 'Portrait professionnel sobre et crédible.'],
+  ],
+};
+
+const D1 = 'Travail courant & Entretiens';
+const W_SPOTS: SpotTuple[] = WORK_SPOTS.slice(0, 6);
+
+const rawSpecs: Array<{
+  id: number;
+  titleFr: string;
+  titleEn: string;
+  summaryFr: string;
+  subThemes: [string, string, string, string, string, string];
+  place: [string, string];
+  role: [string, string];
+  action: [string, string];
+  topic: [string, string];
+  packs: [RawVocab[], RawVocab[], RawVocab[], RawVocab[], RawVocab[], RawVocab[]];
+}> = [
+  {
+    id: 335,
+    titleFr: 'Demander un retour ou une augmentation : exemples concrets et récits de réussites',
+    titleEn: 'Asking for Feedback or a Raise: Concrete Examples and Success Stories',
+    summaryFr: 'Préparer une demande d’augmentation ou de retour structuré en anglais B2 en illustrant ses progrès par des réussites mesurables et un ton serein.',
+    subThemes: ['Préparer son argumentaire chiffré', 'Raconter ses réussites avec sobriété', 'Demander un retour constructif', 'Aborder la rémunération avec tact', 'Répondre aux objections budgétaires', 'Conclure par un suivi clair'],
+    place: ['in an appraisal meeting', 'lors d’un entretien d’évaluation'],
+    role: ['line manager', 'responsable hiérarchique'],
+    action: ['making a calm case for a raise', 'présenter une demande d’augmentation posée'],
+    topic: ['compensation and constructive feedback', 'la rémunération et les retours constructifs'],
+    packs: [B2E_WORK_PACKS.b2e_merit, B2E_WORK_PACKS.b2e_career_story, P.feedback_review, P.raise_negotiate, P.meeting_diplomacy, B2E_WORK_PACKS.b2e_followup],
+  },
+  {
+    id: 339,
+    titleFr: 'Gérer le stress et l’équilibre vie pro/perso : exemples concrets et récits de réussites',
+    titleEn: 'Work-Life Balance and Stress: Concrete Examples and Success Stories',
+    summaryFr: 'Partager des pratiques concrètes d’équilibre vie professionnelle et personnelle en anglais B2, repérer la surcharge tôt et négocier un rythme durable.',
+    subThemes: ['Instaurer un rythme soutenable', 'Préserver ses temps de coupure', 'Signaler une surcharge avec calme', 'Protéger son énergie au quotidien', 'Négocier ses priorités hebdomadaires', 'Raconter une habitude qui fonctionne'],
+    place: ['in a well-being check-in', 'lors d’un point bien-être au travail'],
+    role: ['team coordinator', 'coordinateur d’équipe'],
+    action: ['sharing practical work-life habits', 'partager des habitudes d’équilibre concrètes'],
+    topic: ['sustainable work-life balance', 'l’équilibre durable vie pro/perso'],
+    packs: [B2E_WORK_PACKS.b2e_burnout, P.work_life_balance, P.stress_manage, P.schedule_priorities, P.workload_negotiate, B2E_WORK_PACKS.b2e_career_story],
+  },
+  {
+    id: 343,
+    titleFr: 'Accueillir un nouveau collègue : exemples concrets et récits de réussites',
+    titleEn: 'Welcoming a New Colleague: Concrete Examples and Success Stories',
+    summaryFr: 'Réussir l’intégration d’un nouvel arrivant en anglais B2 grâce à des exemples concrets, des repères d’équipe clairs et des points d’étape bienveillants.',
+    subThemes: ['Organiser une première semaine fluide', 'Partager des récits utiles d’équipe', 'Clarifier les usages et attentes', 'Encourager les questions sans gêne', 'Favoriser les échanges informels', 'Faire un bilan rassurant à trente jours'],
+    place: ['during onboarding week', 'pendant la semaine d’accueil'],
+    role: ['onboarding buddy', 'parrain d’intégration'],
+    action: ['guiding a newcomer with real stories', 'guider un nouvel arrivant par des cas concrets'],
+    topic: ['thoughtful onboarding', 'l’intégration réussie d’un collègue'],
+    packs: [P.onboarding_welcome, B2E_WORK_PACKS.b2e_career_story, P.work_collab_daily, P.work_networking_coffee, P.cultural_tone, B2E_WORK_PACKS.b2e_followup],
+  },
+  {
+    id: 347,
+    titleFr: 'Présenter un projet devant un groupe : exemples concrets et récits de réussites',
+    titleEn: 'Presenting a Project to a Group: Concrete Examples and Success Stories',
+    summaryFr: 'Captiver un auditoire professionnel en anglais B2 en illustrant son projet par des exemples vécus, des résultats tangibles et une séance de questions maîtrisée.',
+    subThemes: ['Structurer un récit captivant', 'Illustrer par des résultats mesurables', 'Maintenir le lien avec la salle', 'Répondre aux questions avec aisance', 'Mettre en valeur l’apport collectif', 'Clore sur les prochaines étapes'],
+    place: ['in a project showcase', 'lors d’une présentation de projet'],
+    role: ['project sponsor', 'parrain du projet'],
+    action: ['illustrating a presentation with stories', 'illustrer une présentation par des réussites'],
+    topic: ['engaging project storytelling', 'la présentation vivante d’un projet'],
+    packs: [P.present_structure, B2E_WORK_PACKS.b2e_merit, P.present_qa, B2E_WORK_PACKS.b2e_career_story, P.meeting_speak, B2E_WORK_PACKS.b2e_followup],
+  },
+  {
+    id: 351,
+    titleFr: 'Réussir un entretien d’embauche : suivi, relances et prochaines étapes',
+    titleEn: 'Succeeding in a Job Interview: Follow-Ups and Next Steps',
+    summaryFr: 'Maîtriser l’après-entretien d’embauche en anglais B2 : lettre de remerciement juste, relance élégante, clarification d’offre et décision finale.',
+    subThemes: ['Conclure l’entretien sur le calendrier', 'Rédiger un mot de remerciement sobre', 'Effectuer une relance courtoise', 'Clarifier les conditions proposées', 'Comparer deux opportunités avec calme', 'Accepter ou décliner avec élégance'],
+    place: ['after a final-round interview', 'après un entretien final'],
+    role: ['hiring manager', 'responsable du recrutement'],
+    action: ['following up professionally after an interview', 'assurer le suivi après un entretien'],
+    topic: ['post-interview follow-up', 'le suivi post-entretien d’embauche'],
+    packs: [B2E_WORK_PACKS.b2e_followup, P.interview_open, P.interview_tricky, P.email_followup, B2E_WORK_PACKS.b2e_merit, P.work_ethics_politeness],
+  },
+  {
+    id: 360,
+    titleFr: 'Parler de son parcours professionnel : suivi, relances et prochaines étapes',
+    titleEn: 'Talking About Your Career Path: Follow-Ups and Next Steps',
+    summaryFr: 'Prolonger une rencontre professionnelle en anglais B2 : résumer son parcours, entretenir son réseau avec sincérité et préparer la suite de sa carrière.',
+    subThemes: ['Présenter les tournants de son parcours', 'Mettre en avant ses forces transférables', 'Entretenir un contact après un échange', 'Demander un conseil de carrière', 'Fixer un nouvel objectif réaliste', 'Boucler chaque prise de contact'],
+    place: ['at a professional catch-up', 'lors d’un échange réseau professionnel'],
+    role: ['career mentor', 'mentor professionnel'],
+    action: ['mapping out next career steps', 'tracer les prochaines étapes de carrière'],
+    topic: ['career continuity and networking follow-up', 'la continuité de parcours et les relances réseau'],
+    packs: [P.career_path, B2E_WORK_PACKS.b2e_career_story, P.career_change, P.work_networking_coffee, B2E_WORK_PACKS.b2e_followup, P.email_followup],
+  },
+  {
+    id: 364,
+    titleFr: 'Participer à une réunion d’équipe : suivi, relances et prochaines étapes',
+    titleEn: 'Participating in a Team Meeting: Follow-Ups and Next Steps',
+    summaryFr: 'Transformer une réunion en anglais B2 en actions claires : résumer les décisions, répartir les rôles, envoyer le compte rendu et suivre les délais.',
+    subThemes: ['Synthétiser les décisions en fin de séance', 'Clarifier qui fait quoi et pour quand', 'Rédiger un compte rendu concis', 'Relancer sans alourdir l’ambiance', 'Signaler un décalage de calendrier', 'Valider la clôture des actions'],
+    place: ['at the close of a team meeting', 'en clôture de réunion d’équipe'],
+    role: ['meeting chair', 'animateur de réunion'],
+    action: ['wrapping up meeting actions cleanly', 'boucler les actions d’une réunion'],
+    topic: ['meeting wrap-ups and follow-through', 'le suivi rigoureux des réunions'],
+    packs: [B2E_WORK_PACKS.b2e_followup, P.meeting_speak, P.meeting_diplomacy, P.schedule_priorities, P.email_clear, P.work_collab_daily],
+  },
+  {
+    id: 368,
+    titleFr: 'Écrire un e-mail professionnel clair : suivi, relances et prochaines étapes',
+    titleEn: 'Writing Clear Workplace Emails: Follow-Ups and Next Steps',
+    summaryFr: 'Rédiger des e-mails de suivi impeccables en anglais B2 : relances courtoises, confirmations écrites, rappels d’échéances et clôtures chaleureuses.',
+    subThemes: ['Structurer un e-mail de suivi bref', 'Relancer sans paraître impatient', 'Confirmer un accord par écrit', 'Clarifier une attente en attente', 'Gérer une réponse tardive avec tact', 'Soigner la formule finale'],
+    place: ['when writing follow-up messages', 'en rédigeant des messages de suivi'],
+    role: ['external partner', 'partenaire externe'],
+    action: ['sending polite, effective follow-up emails', 'envoyer des e-mails de suivi efficaces'],
+    topic: ['follow-up email clarity', 'la clarté des e-mails de relance'],
+    packs: [P.email_clear, P.email_followup, B2E_WORK_PACKS.b2e_followup, P.work_client_service, P.work_ethics_politeness, P.cultural_tone],
+  },
+  {
+    id: 372,
+    titleFr: 'Gérer son emploi du temps au bureau : suivi, relances et prochaines étapes',
+    titleEn: 'Managing Your Work Schedule: Follow-Ups and Next Steps',
+    summaryFr: 'Piloter ses échéances sur plusieurs semaines en anglais B2 : ajuster le planning, confirmer les jalons et protéger ses créneaux de concentration.',
+    subThemes: ['Suivre ses jalons de la semaine', 'Protéger ses plages de travail calme', 'Prévenir tôt d’un léger retard', 'Replanifier une réunion avec tact', 'Confirmer les priorités du lundi', 'Clore la semaine sur un bilan clair'],
+    place: ['during weekly planning', 'lors de la planification hebdomadaire'],
+    role: ['operations lead', 'responsable d’organisation'],
+    action: ['keeping deadlines and follow-ups on track', 'tenir ses délais et relances'],
+    topic: ['schedule follow-through', 'le suivi du calendrier professionnel'],
+    packs: [P.schedule_priorities, P.workload_negotiate, B2E_WORK_PACKS.b2e_burnout, B2E_WORK_PACKS.b2e_followup, P.hybrid_remote, P.email_followup],
+  },
+  {
+    id: 376,
+    titleFr: 'Collaborer avec des collègues internationaux : suivi, relances et prochaines étapes',
+    titleEn: 'Working with International Colleagues: Follow-Ups and Next Steps',
+    summaryFr: 'Maintenir une excellente continuité entre fuseaux horaires en anglais B2 : comptes rendus limpides, relances adaptées aux cultures et validation mutuelle.',
+    subThemes: ['Aligner les fuseaux et les délais', 'Écrire des synthèses sans ambiguïté', 'Adapter le ton de relance selon la culture', 'Confirmer les accords inter-équipes', 'Célébrer les étapes franchies à distance', 'Préparer le passage de relais'],
+    place: ['across international offices', 'entre bureaux internationaux'],
+    role: ['international colleague', 'collègue international'],
+    action: ['coordinating follow-ups across time zones', 'coordonner les suivis entre fuseaux'],
+    topic: ['cross-border follow-through', 'le suivi interculturel d’équipe'],
+    packs: [P.international_collab, P.cultural_tone, B2E_WORK_PACKS.b2e_followup, P.hybrid_remote, P.email_clear, P.meeting_diplomacy],
+  },
+  {
+    id: 385,
+    titleFr: 'Demander un retour ou une augmentation : suivi, relances et prochaines étapes',
+    titleEn: 'Asking for Feedback or a Raise: Follow-Ups and Next Steps',
+    summaryFr: 'Assurer un suivi professionnel après un entretien d’évaluation en anglais B2 : confirmer les engagements, fixer un point à six mois et mesurer les progrès.',
+    subThemes: ['Résumer les points retenus par écrit', 'Fixer des objectifs clairs à six mois', 'Relancer sereinement une décision RH', 'Suivre un plan de progression', 'Remercier pour un retour utile', 'Préparer le point d’étape suivant'],
+    place: ['following an annual review', 'à la suite d’un bilan annuel'],
+    role: ['HR partner', 'interlocuteur ressources humaines'],
+    action: ['confirming review outcomes and next steps', 'confirmer les suites d’un entretien annuel'],
+    topic: ['appraisal follow-up and career milestones', 'le suivi d’évaluation et ses jalons'],
+    packs: [P.feedback_review, P.raise_negotiate, B2E_WORK_PACKS.b2e_merit, B2E_WORK_PACKS.b2e_followup, P.email_followup, B2E_WORK_PACKS.b2e_career_story],
+  },
+  {
+    id: 389,
+    titleFr: 'Gérer le stress et l’équilibre vie pro/perso : suivi, relances et prochaines étapes',
+    titleEn: 'Work-Life Balance and Stress: Follow-Ups and Next Steps',
+    summaryFr: 'Ancrer dans la durée un meilleur équilibre au travail en anglais B2 : faire le point après un ajustement de charge et pérenniser des habitudes saines.',
+    subThemes: ['Évaluer l’effet d’un nouvel aménagement', 'Maintenir les plages sans réunion', 'Ajuster la charge avant les pics', 'Communiquer ses disponibilités en congés', 'Préparer un retour de vacances serein', 'Consolider un rythme durable'],
+    place: ['in a follow-up well-being check', 'lors d’un suivi d’équilibre au travail'],
+    role: ['department lead', 'responsable de service'],
+    action: ['sustaining healthy work rhythms', 'pérenniser des rythmes de travail sains'],
+    topic: ['long-term well-being habits at work', 'les habitudes durables de bien-être au travail'],
+    packs: [B2E_WORK_PACKS.b2e_burnout, P.work_life_balance, P.stress_manage, B2E_WORK_PACKS.b2e_followup, P.workload_negotiate, P.hybrid_remote],
+  },
+  {
+    id: 393,
+    titleFr: 'Accueillir un nouveau collègue : suivi, relances et prochaines étapes',
+    titleEn: 'Welcoming a New Colleague: Follow-Ups and Next Steps',
+    summaryFr: 'Accompagner un nouvel arrivant au-delà du premier jour en anglais B2 : points à trente et quatre-vingt-dix jours, retours bilatéraux et autonomie progressive.',
+    subThemes: ['Planifier les points à 30 et 90 jours', 'Recueillir les impressions du nouvel arrivant', 'Lever les derniers blocages pratiques', 'Connecter avec d’autres équipes', 'Valider la fin de période d’essai', 'Encourager la prise d’autonomie'],
+    place: ['at a 30-day onboarding review', 'lors d’un point d’intégration à un mois'],
+    role: ['new team member', 'nouveau membre de l’équipe'],
+    action: ['checking in after the first month', 'faire le point après le premier mois'],
+    topic: ['ongoing onboarding follow-up', 'le suivi d’intégration sur trois mois'],
+    packs: [P.onboarding_welcome, B2E_WORK_PACKS.b2e_followup, P.feedback_review, P.work_collab_daily, P.work_networking_coffee, B2E_WORK_PACKS.b2e_career_story],
+  },
+  {
+    id: 397,
+    titleFr: 'Présenter un projet devant un groupe : suivi, relances et prochaines étapes',
+    titleEn: 'Presenting a Project to a Group: Follow-Ups and Next Steps',
+    summaryFr: 'Prolonger l’élan d’une présentation réussie en anglais B2 : partager les supports, répondre aux questions restées ouvertes et enclencher les validations.',
+    subThemes: ['Envoyer le support et la synthèse', 'Répondre aux questions en suspens', 'Recueillir les retours des participants', 'Obtenir la validation conjointe', 'Planifier le prochain jalon', 'Remercier l’auditoire avec sobriété'],
+    place: ['right after a group presentation', 'juste après une présentation collective'],
+    role: ['stakeholder', 'partie prenante'],
+    action: ['following up after a presentation', 'assurer le suivi d’une présentation'],
+    topic: ['post-presentation momentum', 'la dynamique après une présentation'],
+    packs: [P.present_structure, P.present_qa, B2E_WORK_PACKS.b2e_followup, P.email_followup, P.meeting_diplomacy, B2E_WORK_PACKS.b2e_merit],
+  },
+];
+
+export const BATCH6_B2_WORK: BatchModuleSpec[] = rawSpecs.map((s, idx) =>
+  mkSpec({
+    id: s.id,
+    domain: D1,
+    titleFr: s.titleFr,
+    titleEn: s.titleEn,
+    summaryFr: s.summaryFr,
+    subThemes: s.subThemes,
+    place: s.place,
+    role: s.role,
+    action: s.action,
+    topic: s.topic,
+    objectives: [
+      `Maîtriser 150 expressions B2 (API RP/US) pour ${s.action[1]} avec naturel et assurance.`,
+      `Utiliser avec précision les structures B2 (conditionnels mixtes, modaux parfaits, emphase et registre diplomatique).`,
+      `Mener 20 échanges réalistes ${s.place[1]} et conclure chaque discussion sur des suites claires.`,
+      `Réussir 60 exercices progressifs alignés 1 pour 1 avec leur corrigé détaillé.`,
+    ],
+    spots: W_SPOTS,
+    ukUs: [
+      WORK_UK_US[idx % WORK_UK_US.length],
+      WORK_UK_US[(idx + 1) % WORK_UK_US.length],
+      WORK_UK_US[(idx + 2) % WORK_UK_US.length],
+    ],
+    ff: [
+      WORK_FF[idx % WORK_FF.length],
+      WORK_FF[(idx + 1) % WORK_FF.length],
+      WORK_FF[(idx + 2) % WORK_FF.length],
+    ],
+    vocab: assembleVocab(s.packs),
+  })
+);

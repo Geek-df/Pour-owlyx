@@ -1,0 +1,252 @@
+import { assembleVocab, mkSpec, type RawVocab, type SpotTuple } from '../batch5/helpers';
+import type { BatchModuleSpec } from '../batch3/composer';
+import { CULTURE_FF, CULTURE_PACKS as P, CULTURE_SPOTS, CULTURE_UK_US } from '../batch5/b1_d4_bank';
+
+const B2E_CULTURE_PACKS: Record<string, RawVocab[]> = {
+  b2e_compare: [
+    ['distinctive aesthetic', 'n.', '/dɪˈstɪŋk.tɪv iːsˈθet.ɪk/', '/dɪˈstɪŋk.tɪv esˈθet.ɪk/', 'dis-TINC-tive aes-THE-tic', 'esthétique singulière et reconnaissable', 'Both cafés serve lovely pastries, yet each has a completely distinctive aesthetic.', 'Les deux cafés servent d’excellentes pâtisseries, mais chacun a une esthétique singulière.', 'Prononciation UK /iːsˈθet.ɪk/ vs US /esˈθet.ɪk/.'],
+    ['subtle contrast', 'n.', '/ˈsʌt.əl ˈkɒn.trɑːst/', '/ˈsʌt.əl ˈkɑːn.træst/', 'SUB-tle CON-trast', 'contraste subtil', 'There’s a subtle contrast between the spare Nordic style and the cosy British tea room.', 'Il y a un contraste subtil entre le style nordique épuré et le salon de thé britannique.', 'Le « b » de « subtle » est totalement muet !'],
+    ['to stand the test of time', 'v. phr.', '/stænd ðə test əv taɪm/', '', 'STAND the TEST of time', 'résister à l’épreuve du temps', 'Her quiet acoustic albums have stood the test of time far better than flashier hits.', 'Ses albums acoustiques sobres ont bien mieux résisté à l’épreuve du temps.', 'Idiome incontournable en critique culturelle.'],
+    ['acquired taste', 'n.', '/əˈkwaɪəd teɪst/', '/əˈkwaɪɚd teɪst/', 'a-CQUIRED taste', 'goût qui s’apprivoise avec le temps', 'Bitter dark roasts can be an acquired taste, though enthusiasts swear by them.', 'Les torréfactions amères sont un goût qui s’apprivoise, même si les amateurs ne jurent que par elles.', 'Très élégant pour nuancer sans critiquer.'],
+    ['striking parallel', 'n.', '/ˈstraɪ.kɪŋ ˈpær.ə.lel/', '', 'STRI-king PA-ral-lel', 'parallèle frappant entre deux œuvres', 'Critics drew a striking parallel between the novel and classic nineteenth-century cinema.', 'Les critiques ont tracé un parallèle frappant entre le roman et les grands classiques.', 'Pour comparer deux œuvres avec rigueur B2.'],
+  ],
+  b2e_favourites: [
+    ['hidden gem', 'n.', '/ˌhɪd.ən ˈdʒem/', '', 'HID-den gem', 'pépite méconnue / trésor caché', 'That little independent bookshop behind the station is an absolute hidden gem.', 'Cette petite librairie indépendante derrière la gare est une vraie pépite cachée.', 'Expression chouchou des échanges entre amis.'],
+    ['wordless charm', 'n. uncount.', '/ˈwɜːd.ləs tʃɑːm/', '/ˈwɝːd.ləs tʃɑːrm/', 'WORD-less charm', 'charme discret qui se passe de mots', 'The opening ten minutes rely on visual storytelling and pure wordless charm.', 'Les dix premières minutes reposent sur l’image et un charme silencieux.', 'Nuance descriptive fine.'],
+    ['to come highly recommended', 'v. phr.', '/kʌm ˈhaɪ.li ˌrek.əˈmen.dɪd/', '', 'COME HIGH-ly re-com-MEN-ded', 'être chaudement recommandé', 'That neighbourhood bistro came highly recommended by three different friends.', 'Ce bistrot de quartier m’a été chaudement recommandé par trois amis différents.', 'Formule très idiomatique en anglais courant.'],
+    ['comfort watch', 'n.', '/ˈkʌm.fət wɒtʃ/', '/ˈkʌm.fɚt wɑːtʃ/', 'COM-fort watch', 'film ou série réconfortante qu’on revoit volontiers', 'Whenever it pours outside, a gentle British comedy is my favourite comfort watch.', 'Dès qu’il pleut à verse, une douce comédie britannique est mon film réconfort favori.', 'Très actuel dans les conversations culturelles.'],
+    ['to swap recommendations', 'v. phr.', '/swɒp ˌrek.ə.menˈdeɪ.ʃənz/', '/swɑːp ˌrek.ə.menˈdeɪ.ʃənz/', 'SWAP re-com-men-DA-tions', 'échanger ses coups de cœur', 'We spent the entire Sunday brunch swapping book and podcast recommendations.', 'Nous avons passé tout le brunch du dimanche à échanger des recommandations de livres.', 'Convivialité culturelle authentique.'],
+  ],
+  b2e_traditions: [
+    ['living tradition', 'n.', '/ˈlɪv.ɪŋ trəˈdɪʃ.ən/', '', 'LI-ving tra-DI-tion', 'tradition vivante qui évolue', 'Afternoon tea has evolved into a living tradition blending classic scones and modern flavours.', 'Le thé de l’après-midi est devenu une tradition vivante mêlant classiques et saveurs actuelles.', 'Permet d’éviter les clichés figés.'],
+    ['seasonal ritual', 'n.', '/ˈsiː.zən.əl ˈrɪtʃ.u.əl/', '', 'SEA-so-nal RI-tu-al', 'rituel saisonnier convivial', 'Picking apples in autumn and baking a warm crumble is a cherished seasonal ritual.', 'Cueillir des pommes en automne et préparer un crumble chaud est un rituel apprécié.', 'Vocabulaire culturel chaleureux.'],
+    ['cultural touchstone', 'n.', '/ˈkʌl.tʃər.əl ˈtʌtʃ.stəʊn/', '/ˈkʌl.tʃɚ.əl ˈtʌtʃ.stoʊn/', 'CUL-tu-ral TOUCH-stone', 'référence culturelle partagée', 'Certain classic novels remain a shared cultural touchstone across generations.', 'Certains romans classiques restent une référence culturelle partagée entre générations.', 'Niveau B2 soutenu et naturel.'],
+    ['sense of occasion', 'n. phr.', '/sens əv əˈkeɪ.ʒən/', '', 'SENSE of oc-CA-sion', 'atmosphère de fête / caractère spécial d’un moment', 'Dressing up slightly for the theatre adds a wonderful sense of occasion to the evening.', 'Bien s’habiller pour le théâtre ajoute un beau sentiment d’événement à la soirée.', 'Expression typiquement britannique.'],
+    ['crafted by hand', 'adj. phr.', '/ˈkrɑːf.tɪd baɪ hænd/', '/ˈkræf.tɪd baɪ hænd/', 'CRAF-ted by hand', 'façonné à la main avec soin', 'Each ceramic mug in the café is crafted by hand by a local potter.', 'Chaque tasse en céramique du café est façonnée à la main par un potier local.', 'Relie artisanat, design et art de vivre.'],
+  ],
+  b2e_trends: [
+    ['passing fad', 'n.', '/ˈpɑː.sɪŋ fæd/', '/ˈpæs.ɪŋ fæd/', 'PAS-sing fad', 'mode passagère / engouement éphémère', 'Time will tell whether this dining trend is a passing fad or here to stay.', 'Le temps dira si cette tendance culinaire est une mode passagère ou durable.', 'Opposition clé : « passing fad » vs « here to stay ».'],
+    ['revival of interest', 'n. phr.', '/rɪˈvaɪ.vəl əv ˈɪn.trəst/', '', 're-VI-val of IN-terest', 'regain d’intérêt marqué', 'Independent cinemas are enjoying a remarkable revival of interest among young adults.', 'Les cinémas indépendants connaissent un remarquable regain d’intérêt chez les jeunes adultes.', '« Revival » = renouveau culturel.'],
+    ['thoughtful curation', 'n. uncount.', '/ˈθɔːt.fəl kjʊəˈreɪ.ʃən/', '/ˈθɔːt.fəl kjʊˈreɪ.ʃən/', 'THOUGHT-ful cu-RA-tion', 'sélection soignée et cohérente', 'What sets this gallery apart is the thoughtful curation of every single room.', 'Ce qui distingue cette galerie, c’est la sélection soignée de chaque salle.', 'Mot très utilisé pour musées, librairies et festivals.'],
+    ['unhurried atmosphere', 'n.', '/ʌnˈhʌr.id ˈæt.məs.fɪə/', '/ʌnˈhɝː.id ˈæt.məs.fɪr/', 'un-HUR-ried AT-mos-phere', 'atmosphère paisible et sans hâte', 'Readers flock to that café for its natural light and unhurried atmosphere.', 'Les lecteurs viennent dans ce café pour sa lumière naturelle et son atmosphère paisible.', 'Description sensorielle de qualité B2.'],
+    ['to spark lively debate', 'v. phr.', '/spɑːk ˈlaɪv.li dɪˈbeɪt/', '/spɑːrk ˈlaɪv.li dɪˈbeɪt/', 'SPARK LIVE-ly de-BATE', 'susciter un débat animé', 'The bold architectural renovation sparked lively debate across the whole city.', 'La rénovation architecturale audacieuse a suscité un débat animé dans toute la ville.', 'Parfait pour tendances culturelles et design.'],
+  ],
+};
+
+const D4 = 'Culture, Cinéma, Livres & Gastronomie';
+const C_SPOTS: SpotTuple[] = CULTURE_SPOTS.slice(0, 6);
+
+const rawSpecs: Array<{
+  id: number;
+  titleFr: string;
+  titleEn: string;
+  summaryFr: string;
+  subThemes: [string, string, string, string, string, string];
+  place: [string, string];
+  role: [string, string];
+  action: [string, string];
+  topic: [string, string];
+  packs: [RawVocab[], RawVocab[], RawVocab[], RawVocab[], RawVocab[], RawVocab[]];
+}> = [
+  {
+    id: 333,
+    titleFr: 'Explorer les cafés et la culture brunch : comparer deux œuvres ou deux styles',
+    titleEn: 'Exploring Café Culture and Brunch: Comparing Two Works or Styles',
+    summaryFr: 'Comparer différents styles de cafés, salons de thé et brunchs en anglais B2 : atmosphères, torréfactions, pâtisseries et art de prendre son temps.',
+    subThemes: ['Comparer café de spécialité et salon de thé', 'Décrire l’ambiance et la lumière', 'Nuancer arômes et pâtisseries', 'Opposer brunch américain et britannique', 'Donner un avis équilibré sans snobisme', 'Partager ses adresses favorites'],
+    place: ['at a Sunday brunch café', 'dans un café brunch le dimanche'],
+    role: ['coffee-loving friend', 'ami amateur de cafés'],
+    action: ['comparing café styles and brunch traditions', 'comparer styles de cafés et brunchs'],
+    topic: ['café culture and brunch styles', 'les styles de cafés et la culture brunch'],
+    packs: [P.tea_coffee_brunch, B2E_CULTURE_PACKS.b2e_compare, P.baking_desserts, B2E_CULTURE_PACKS.b2e_trends, P.table_manners_dining, B2E_CULTURE_PACKS.b2e_favourites],
+  },
+  {
+    id: 337,
+    titleFr: 'Débattre des tendances culturelles actuelles : comparer deux œuvres ou deux styles',
+    titleEn: 'Discussing Current Cultural Trends: Comparing Two Works or Styles',
+    summaryFr: 'Analyser les mouvements culturels d’aujourd’hui en anglais B2 : distinguer mode passagère et courant durable, comparer deux approches esthétiques.',
+    subThemes: ['Distinguer mode éphémère et renouveau', 'Comparer deux styles artistiques', 'Parler de curation et d’exigence', 'Nuancer son enthousiasme ou ses réserves', 'Relier une tendance à son époque', 'Débattre avec curiosité et ouverture'],
+    place: ['at a cultural talk', 'lors d’une rencontre culturelle'],
+    role: ['cultural journalist', 'chroniqueur culturel'],
+    action: ['comparing current cultural trends', 'comparer les tendances culturelles actuelles'],
+    topic: ['contemporary cultural trends', 'les tendances culturelles actuelles'],
+    packs: [B2E_CULTURE_PACKS.b2e_trends, B2E_CULTURE_PACKS.b2e_compare, P.cultural_review, P.podcasts_docs, P.style_design, P.museum_cafes_culture],
+  },
+  {
+    id: 341,
+    titleFr: 'Découvrir les traditions britanniques et américaines : comparer deux œuvres ou deux styles',
+    titleEn: 'Exploring British and American Traditions: Comparing Two Works or Styles',
+    summaryFr: 'Comparer les traditions vivantes britanniques et américaines en anglais B2 : fêtes saisonnières, hospitalité, humour et repères culturels partagés.',
+    subThemes: ['Comparer rituels saisonniers UK et US', 'Explorer la convivialité et l’accueil', 'Comprendre les références culturelles clés', 'Nuancer clichés et réalités actuelles', 'Parler des fêtes familiales et locales', 'Célébrer la richesse des deux rives'],
+    place: ['at an international cultural evening', 'lors d’une soirée culturelle anglophone'],
+    role: ['British-American host', 'hôte connaissant les deux cultures'],
+    action: ['comparing British and American traditions', 'comparer traditions britanniques et américaines'],
+    topic: ['British and American cultural traditions', 'les traditions britanniques et américaines'],
+    packs: [P.festivals_traditions, B2E_CULTURE_PACKS.b2e_traditions, B2E_CULTURE_PACKS.b2e_compare, P.humour_irony, P.hosting_dinner, P.tea_coffee_brunch],
+  },
+  {
+    id: 350,
+    titleFr: 'Parler de photographie, design et architecture : comparer deux œuvres ou deux styles',
+    titleEn: 'Talking About Photography, Design and Architecture: Comparing Two Works or Styles',
+    summaryFr: 'Comparer deux styles d’architecture, de design ou de photographie en anglais B2 : lignes, lumière, matériaux, patrimoine et audace contemporaine.',
+    subThemes: ['Comparer architecture ancienne et moderne', 'Décrire composition et lumière en photo', 'Parler de design utile et d’artisanat', 'Évoquer l’harmonie d’un lieu public', 'Exprimer un goût personnel argumenté', 'Débattre d’une rénovation urbaine'],
+    place: ['in a design exhibition', 'dans une exposition de design et photo'],
+    role: ['architecture enthusiast', 'passionné d’architecture et design'],
+    action: ['comparing design and photographic styles', 'comparer styles de photo et d’architecture'],
+    topic: ['photography, design and architecture styles', 'la photo, le design et l’architecture'],
+    packs: [P.photo_architecture, P.style_design, B2E_CULTURE_PACKS.b2e_compare, B2E_CULTURE_PACKS.b2e_trends, P.museum_art, B2E_CULTURE_PACKS.b2e_traditions],
+  },
+  {
+    id: 354,
+    titleFr: 'Critiquer un film ou une série : échanger des coups de cœur entre amis',
+    titleEn: 'Reviewing a Film or TV Series: Exchanging Favourites with Friends',
+    summaryFr: 'Recommander ses films et séries coups de cœur entre amis en anglais B2 sans dévoiler la fin, avec vivacité, humour et précision.',
+    subThemes: ['Partager une pépite sans divulgâcher', 'Parler de ses films réconfort favoris', 'Décrire jeu d’acteur et atmosphère', 'Réagir aux goûts différents des amis', 'Échanger sur les cinémas indépendants', 'Choisir le prochain film de la soirée'],
+    place: ['with friends after a cinema screening', 'entre amis après une séance de cinéma'],
+    role: ['film-buff friend', 'ami cinéphile'],
+    action: ['swapping film and series favourites', 'échanger ses films et séries coups de cœur'],
+    topic: ['favourite films and series', 'les films et séries coups de cœur'],
+    packs: [P.cinema_talk, P.tv_series, B2E_CULTURE_PACKS.b2e_favourites, P.local_cinema_fest, P.cultural_review, P.humour_irony],
+  },
+  {
+    id: 358,
+    titleFr: 'Recommander un roman ou un essai : échanger des coups de cœur entre amis',
+    titleEn: 'Recommending a Novel or Non-Fiction Book: Exchanging Favourites with Friends',
+    summaryFr: 'Partager le plaisir de la lecture en anglais B2 : donner envie de lire un roman ou un essai, prêter un livre et animer un club de lecture convivial.',
+    subThemes: ['Présenter un livre qui vous a marqué', 'Décrire style, voix et rythme de lecture', 'Adapter une recommandation à son ami', 'Échanger autour d’un club de lecture', 'Découvrir des librairies indépendantes', 'Prêter un livre et en reparler ensuite'],
+    place: ['at a friendly book club', 'lors d’un club de lecture entre amis'],
+    role: ['bookshop regular', 'ami lecteur'],
+    action: ['recommending favourite books warmly', 'recommander ses livres coups de cœur'],
+    topic: ['sharing favourite reads', 'le partage de lectures coups de cœur'],
+    packs: [P.books_reading, P.book_club, B2E_CULTURE_PACKS.b2e_favourites, P.cultural_review, B2E_CULTURE_PACKS.b2e_compare, P.podcasts_docs],
+  },
+  {
+    id: 362,
+    titleFr: 'Visiter un musée ou une exposition : échanger des coups de cœur entre amis',
+    titleEn: 'Visiting a Museum or Exhibition: Exchanging Favourites with Friends',
+    summaryFr: 'Parler de ses expositions préférées en anglais B2, conseiller une salle méconnue et prolonger la visite autour d’un café au musée.',
+    subThemes: ['Recommander une exposition incontournable', 'Décrire une œuvre qui vous a ému', 'Partager ses musées intimistes favoris', 'Commenter la scénographie et l’éclairage', 'Prolonger l’échange au café du musée', 'Planifier la prochaine sortie culturelle'],
+    place: ['at a museum café with friends', 'au café d’un musée entre amis'],
+    role: ['art-loving friend', 'ami amateur d’expositions'],
+    action: ['sharing favourite exhibitions and galleries', 'partager ses expositions coups de cœur'],
+    topic: ['favourite museums and exhibitions', 'les musées et expositions coups de cœur'],
+    packs: [P.museum_art, P.museum_cafes_culture, B2E_CULTURE_PACKS.b2e_favourites, B2E_CULTURE_PACKS.b2e_trends, P.photo_architecture, P.creative_hobbies],
+  },
+  {
+    id: 366,
+    titleFr: 'Discuter d’un concert ou d’une pièce de théâtre : échanger des coups de cœur entre amis',
+    titleEn: 'Talking About a Concert or Play: Exchanging Favourites with Friends',
+    summaryFr: 'Revivre l’énergie d’un concert ou d’une pièce de théâtre en anglais B2 : raconter la mise en scène, la salle, l’émotion live et conseiller un spectacle.',
+    subThemes: ['Partager l’émotion d’un spectacle vivant', 'Décrire l’acoustique et l’énergie de la salle', 'Louer une interprétation mémorable', 'Recommander une petite salle de quartier', 'Raconter l’ambiance d’un festival', 'Organiser une sortie spectacle entre amis'],
+    place: ['in the theatre foyer after a show', 'à la sortie d’un concert ou théâtre'],
+    role: ['concert companion', 'compagnon de spectacle'],
+    action: ['sharing live-performance favourites', 'échanger ses spectacles coups de cœur'],
+    topic: ['memorable concerts and plays', 'les concerts et pièces coups de cœur'],
+    packs: [P.theatre_stage, P.music_concerts, B2E_CULTURE_PACKS.b2e_favourites, B2E_CULTURE_PACKS.b2e_traditions, P.cultural_review, P.festivals_traditions],
+  },
+  {
+    id: 375,
+    titleFr: 'Parler de cuisine du monde et de recettes : échanger des coups de cœur entre amis',
+    titleEn: 'Discussing World Cuisine and Recipes: Exchanging Favourites with Friends',
+    summaryFr: 'Échanger ses recettes favorites et coups de cœur culinaires en anglais B2 : ingrédients phares, tours de main simples, épices et plats à partager.',
+    subThemes: ['Partager une recette fétiche accessible', 'Décrire épices, herbes et accords', 'Évoquer ses cuisines du monde préférées', 'Parler des marchés et produits de saison', 'Donner un conseil malin de cuisson', 'Noter la recette d’un ami pour ce week-end'],
+    place: ['in a lively kitchen with friends', 'en cuisine entre amis'],
+    role: ['keen home cook', 'ami passionné de cuisine'],
+    action: ['swapping favourite world recipes', 'échanger ses recettes favorites du monde'],
+    topic: ['favourite world dishes and recipes', 'les recettes et cuisines coups de cœur'],
+    packs: [P.world_cuisines, P.cooking_recipes, P.food_markets, P.baking_desserts, B2E_CULTURE_PACKS.b2e_favourites, P.hosting_dinner],
+  },
+  {
+    id: 379,
+    titleFr: 'Recevoir des amis autour d’un dîner : échanger des coups de cœur entre amis',
+    titleEn: 'Hosting Friends for Dinner: Exchanging Favourites with Friends',
+    summaryFr: 'Animer un dîner chaleureux en anglais B2 : accueillir sans stress, parler des plats servis, échanger conseils culturels et prolonger la soirée.',
+    subThemes: ['Accueillir et mettre tout le monde à l’aise', 'Présenter un plat maison avec simplicité', 'Savourer l’art de la table détendu', 'Lancer des échanges de coups de cœur', 'Complimenter l’hôte avec naturel', 'Prolonger la soirée autour du dessert'],
+    place: ['around a warm dinner table', 'autour d’un dîner convivial à la maison'],
+    role: ['warm dinner host', 'hôte chaleureux'],
+    action: ['hosting a lively dinner conversation', 'animer un dîner convivial entre amis'],
+    topic: ['hosting friends and sharing favourites', 'recevoir des amis et partager ses coups de cœur'],
+    packs: [P.hosting_dinner, P.table_manners_dining, P.fine_dining, P.cooking_recipes, B2E_CULTURE_PACKS.b2e_favourites, B2E_CULTURE_PACKS.b2e_traditions],
+  },
+  {
+    id: 383,
+    titleFr: 'Explorer les cafés et la culture brunch : échanger des coups de cœur entre amis',
+    titleEn: 'Exploring Café Culture and Brunch: Exchanging Favourites with Friends',
+    summaryFr: 'Se retrouver entre amis autour d’un café ou d’un brunch en anglais B2 : recommander une boulangerie cachée, savourer le calme et refaire le monde.',
+    subThemes: ['Recommander un café de quartier caché', 'Choisir boissons chaudes et douceurs', 'Profiter d’une atmosphère sans précipitation', 'Échanger adresses de brunch du week-end', 'Parler de pâtisserie artisanale', 'Planifier le prochain rendez-vous café'],
+    place: ['at a cosy neighbourhood coffee shop', 'dans un café de quartier chaleureux'],
+    role: ['weekend brunch friend', 'ami de brunch du week-end'],
+    action: ['sharing favourite cafés and brunch spots', 'partager ses cafés et brunchs préférés'],
+    topic: ['favourite neighbourhood cafés', 'les cafés et brunchs coups de cœur'],
+    packs: [P.tea_coffee_brunch, B2E_CULTURE_PACKS.b2e_favourites, P.baking_desserts, P.food_markets, B2E_CULTURE_PACKS.b2e_trends, P.table_manners_dining],
+  },
+  {
+    id: 387,
+    titleFr: 'Débattre des tendances culturelles actuelles : échanger des coups de cœur entre amis',
+    titleEn: 'Discussing Current Cultural Trends: Exchanging Favourites with Friends',
+    summaryFr: 'Discuter entre amis des sorties, podcasts, festivals et tendances qui marquent l’année en anglais B2, avec esprit critique et enthousiasme.',
+    subThemes: ['Partager ce qui vous inspire cette année', 'Échanger podcasts et documentaires marquants', 'Distinguer phénomène de mode et vrai talent', 'Découvrir de nouveaux loisirs créatifs', 'Croiser regards curieux et bienveillants', 'Noter les prochaines sorties à tester'],
+    place: ['during a lively cultural catch-up', 'lors d’un échange culturel entre amis'],
+    role: ['curious friend', 'ami à l’affût des sorties'],
+    action: ['swapping fresh cultural discoveries', 'échanger ses découvertes culturelles du moment'],
+    topic: ['cultural favourites of the moment', 'les découvertes culturelles du moment'],
+    packs: [B2E_CULTURE_PACKS.b2e_trends, B2E_CULTURE_PACKS.b2e_favourites, P.podcasts_docs, P.creative_hobbies, P.local_cinema_fest, P.cultural_review],
+  },
+  {
+    id: 391,
+    titleFr: 'Découvrir les traditions britanniques et américaines : échanger des coups de cœur entre amis',
+    titleEn: 'Exploring British and American Traditions: Exchanging Favourites with Friends',
+    summaryFr: 'Partager ce que l’on adore dans les cultures britannique et américaine en anglais B2 : pubs chaleureux, Thanksgiving, thé de l’après-midi, festivals et humour.',
+    subThemes: ['Évoquer ses traditions anglophones préférées', 'Partager un souvenir de fête à l’étranger', 'Apprécier l’humour et l’autodérision', 'Découvrir spécialités et douceurs typiques', 'S’inspirer de rituels chaleureux chez soi', 'Échanger idées de voyages culturels'],
+    place: ['at a friendly cultural swap', 'lors d’une discussion conviviale sur les traditions'],
+    role: ['anglophile friend', 'ami passionné de cultures anglophones'],
+    action: ['sharing favourite British and American customs', 'partager ses traditions anglophones préférées'],
+    topic: ['cherished British and American customs', 'les traditions anglophones préférées'],
+    packs: [P.festivals_traditions, B2E_CULTURE_PACKS.b2e_traditions, B2E_CULTURE_PACKS.b2e_favourites, P.humour_irony, P.tea_coffee_brunch, P.hosting_dinner],
+  },
+  {
+    id: 400,
+    titleFr: 'Parler de photographie, design et architecture : échanger des coups de cœur entre amis',
+    titleEn: 'Talking About Photography, Design and Architecture: Exchanging Favourites with Friends',
+    summaryFr: 'Partager ses lieux architecturaux, photographes et objets de design préférés en anglais B2, en concluant le palier B1–B2 par une expression riche et nuancée.',
+    subThemes: ['Partager un lieu architectural coup de cœur', 'Parler de photographie de rue et de portrait', 'Apprécier le beau design du quotidien', 'Découvrir des ateliers d’artisans locaux', 'Échanger albums, livres photo et expos', 'Célébrer le regard créatif au quotidien'],
+    place: ['on an architectural walk with friends', 'lors d’une balade photo et architecture'],
+    role: ['creative friend', 'ami amateur de photo et design'],
+    action: ['sharing favourite architecture and photo spots', 'partager ses coups de cœur photo et design'],
+    topic: ['favourite design, architecture and photography', 'les coups de cœur design, photo et architecture'],
+    packs: [P.photo_architecture, P.style_design, B2E_CULTURE_PACKS.b2e_favourites, P.creative_hobbies, B2E_CULTURE_PACKS.b2e_traditions, P.museum_cafes_culture],
+  },
+];
+
+export const BATCH6_B2_CULTURE: BatchModuleSpec[] = rawSpecs.map((s, idx) =>
+  mkSpec({
+    id: s.id,
+    domain: D4,
+    titleFr: s.titleFr,
+    titleEn: s.titleEn,
+    summaryFr: s.summaryFr,
+    subThemes: s.subThemes,
+    place: s.place,
+    role: s.role,
+    action: s.action,
+    topic: s.topic,
+    objectives: [
+      `Maîtriser 150 expressions B2 (API RP/US) pour ${s.action[1]} avec richesse et spontanéité.`,
+      `Affiner comparaisons, descriptions sensorielles, registres et nuances idiomatiques B2.`,
+      `Animer 20 dialogues bilingues réalistes ${s.place[1]} et recommander avec tact.`,
+      `Valider chaque notion grâce à 60 exercices progressifs alignés 1 pour 1 avec leur corrigé.`,
+    ],
+    spots: C_SPOTS,
+    ukUs: [
+      CULTURE_UK_US[idx % CULTURE_UK_US.length],
+      CULTURE_UK_US[(idx + 1) % CULTURE_UK_US.length],
+      CULTURE_UK_US[(idx + 2) % CULTURE_UK_US.length],
+    ],
+    ff: [
+      CULTURE_FF[idx % CULTURE_FF.length],
+      CULTURE_FF[(idx + 1) % CULTURE_FF.length],
+      CULTURE_FF[(idx + 2) % CULTURE_FF.length],
+    ],
+    vocab: assembleVocab(s.packs),
+  })
+);

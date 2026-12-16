@@ -1,0 +1,252 @@
+import { assembleVocab, mkSpec, type RawVocab, type SpotTuple } from '../batch5/helpers';
+import type { BatchModuleSpec } from '../batch3/composer';
+import { HOME_FF, HOME_PACKS as P, HOME_SPOTS, HOME_UK_US } from '../batch5/b1_d2_bank';
+
+const B2E_HOME_PACKS: Record<string, RawVocab[]> = {
+  b2e_renovate: [
+    ['bespoke shelving', 'n. uncount.', '/bɪˈspəʊk ˈʃel.vɪŋ/', '/bɪˈspoʊk ˈʃel.vɪŋ/', 'be-SPOKE SHEL-ving', 'étagères sur mesure', 'Adding bespoke shelving in the alcove doubled our storage without crowding the room.', 'Ajouter des étagères sur mesure dans l’alcôve a doublé le rangement sans encombrer.', '« Bespoke » = sur mesure (très britannique et élégant).'],
+    ['planning permission', 'n. uncount.', '/ˈplæn.ɪŋ pəˈmɪʃ.ən/', '/ˈplæn.ɪŋ pɚˈmɪʃ.ən/', 'PLAN-ning per-MIS-sion', 'permis de construire / autorisation de travaux', 'Check with the local council whether you need planning permission before extending.', 'Vérifiez auprès de la mairie s’il faut une autorisation avant d’agrandir.', 'UK : planning permission · US : building permit.'],
+    ['colour palette', 'n.', '/ˈkʌl.ə ˈpæl.ət/', '/ˈkʌl.ɚ ˈpæl.ət/', 'CO-lour PA-lette', 'palette de couleurs / harmonie chromatique', 'A warm, neutral colour palette makes smaller rooms feel noticeably brighter.', 'Une palette chaude et neutre rend les petites pièces nettement plus lumineuses.', 'Orthographe UK « colour » vs US « color ».'],
+    ['to keep noise to a minimum', 'v. phr.', '/kiːp nɔɪz tuː ə ˈmɪn.ɪ.məm/', '', 'KEEP noise to a MI-ni-mum', 'limiter le bruit au strict minimum', 'We let the neighbours know and promised to keep drilling noise to a minimum.', 'Nous avons prévenu les voisins et promis de limiter le bruit des travaux au minimum.', 'Savoir-vivre essentiel pendant une rénovation.'],
+    ['itemised quote', 'n.', '/ˈaɪ.tə.maɪzd kwəʊt/', '/ˈaɪ.tə.maɪzd kwoʊt/', 'I-te-mised quote', 'devis détaillé poste par poste', 'Always ask a decorator for an itemised quote covering materials and labour.', 'Demandez toujours au peintre un devis détaillé couvrant matériaux et main-d’œuvre.', 'Évite les mauvaises surprises financières.'],
+  ],
+  b2e_budget: [
+    ['standing order', 'n.', '/ˌstæn.dɪŋ ˈɔː.də/', '/ˌstæn.dɪŋ ˈɔːr.dɚ/', 'STAN-ding OR-der', 'virement permanent fixe', 'Setting up a standing order for rent means you never accidentally pay late.', 'Mettre en place un virement permanent pour le loyer évite tout retard involontaire.', 'Différent du « direct debit » (prélèvement variable).'],
+    ['rainy-day fund', 'n.', '/ˌreɪ.ni ˈdeɪ fʌnd/', '', 'RAI-ny-day fund', 'épargne de précaution / réserve pour imprévus', 'Even setting aside a modest amount each month builds a reassuring rainy-day fund.', 'Même mettre de côté une petite somme chaque mois bâtit une épargne de précaution rassurante.', 'Idiome financier du quotidien, très naturel.'],
+    ['shared household kitty', 'n. phr.', '/ʃeəd ˈhaʊs.həʊld ˈkɪt.i/', '/ʃerd ˈhaʊs.hoʊld ˈkɪt.i/', 'SHARED HOUSE-hold KIT-ty', 'cagnotte commune du logement', 'Each flatmate contributes forty pounds a month to the shared household kitty.', 'Chaque colocataire verse quarante livres par mois dans la cagnotte commune.', '« Kitty » = caisse commune entre amis ou colocataires.'],
+    ['hidden surcharge', 'n.', '/ˈhɪd.ən ˈsɜː.tʃɑːdʒ/', '/ˈhɪd.ən ˈsɝː.tʃɑːrdʒ/', 'HID-den SUR-charge', 'frais supplémentaires cachés', 'Read the small print closely so no hidden surcharge catches you off guard.', 'Lisez bien les petites lignes afin qu’aucun frais caché ne vous surprenne.', 'Indispensable pour banques, assurances et contrats.'],
+    ['to live within one’s means', 'v. phr.', '/lɪv wɪˈðɪn wʌnz miːnz/', '', 'LIVE wi-THIN one’s means', 'vivre selon ses moyens', 'A simple monthly checklist makes it far easier to live within your means comfortably.', 'Une simple liste mensuelle aide à vivre confortablement selon ses moyens.', 'Expression idiomatique très courante.'],
+  ],
+  b2e_solutions: [
+    ['prompt resolution', 'n.', '/prɒmpt ˌrez.əˈluː.ʃən/', '/prɑːmpt ˌrez.əˈluː.ʃən/', 'PROMPT re-so-LU-tion', 'résolution rapide et efficace', 'We’d be grateful for a prompt resolution before the cold spell arrives next week.', 'Nous serions reconnaissants d’une résolution rapide avant le coup de froid.', 'Ton ferme et courtois avec un propriétaire ou prestataire.'],
+    ['agreed resolution window', 'n.', '/əˈɡriːd ˌrez.əˈluː.ʃən ˈwɪn.dəʊ/', '/əˈɡriːd ˌrez.əˈluː.ʃən ˈwɪn.doʊ/', 'a-GREED re-so-LU-tion WIN-dow', 'délai convenu pour résoudre un souci', 'Could you confirm an agreed resolution window for sending a qualified plumber?', 'Pourriez-vous confirmer un délai convenu pour envoyer un plombier qualifié ?', 'Évite de demander « when? » trop sèchement.'],
+    ['signed written confirmation', 'n.', '/saɪnd ˈrɪt.ən ˌkɒn.fəˈmeɪ.ʃən/', '/saɪnd ˈrɪt.ən ˌkɑːn.fɚˈmeɪ.ʃən/', 'SIGNED WRIT-ten con-fir-MA-tion', 'confirmation écrite signée faisant foi', 'Please send signed written confirmation once the deposit transfer has been processed.', 'Veuillez envoyer une confirmation écrite signée une fois le remboursement effectué.', 'Réflexe clé en démarches locatives.'],
+    ['goodwill gesture', 'n.', '/ˌɡʊdˈwɪl ˈdʒes.tʃə/', '/ˌɡʊdˈwɪl ˈdʒes.tʃɚ/', 'good-WILL GES-ture', 'geste commercial / geste de bonne volonté', 'As a goodwill gesture, the energy provider waived the late-billing fee.', 'À titre de geste commercial, le fournisseur d’énergie a annulé les frais de retard.', 'Très employé avec les services clients UK/US.'],
+    ['paper trail', 'n.', '/ˈpeɪ.pə treɪl/', '/ˈpeɪ.pɚ treɪl/', 'PA-per trail', 'trace écrite complète des échanges', 'Keeping a tidy paper trail of emails and receipts protects you in any dispute.', 'Garder une trace écrite ordonnée des e-mails et reçus protège en cas de litige.', 'Expression courante en démarches pratiques.'],
+  ],
+  b2e_settle: [
+    ['sense of belonging', 'n. phr.', '/sens əv bɪˈlɒŋ.ɪŋ/', '/sens əv bɪˈlɔːŋ.ɪŋ/', 'SENSE of be-LON-ging', 'sentiment d’appartenance', 'Joining a neighbourhood choir quickly gave me a real sense of belonging.', 'Rejoindre une chorale de quartier m’a vite donné un vrai sentiment d’appartenance.', 'Exprime l’intégration réussie dans une nouvelle ville.'],
+    ['local amenities', 'n. pl.', '/ˈləʊ.kəl əˈmiː.nə.tiz/', '/ˈloʊ.kəl əˈme.nə.tiz/', 'LO-cal a-ME-ni-ties', 'commerces et équipements de proximité', 'Having parks, bakeries and a library within walking distance makes daily life a joy.', 'Avoir parcs, boulangeries et bibliothèque à pied rend la vie quotidienne très agréable.', 'Mot phare des annonces immobilières anglophones.'],
+    ['to register locally', 'v. phr.', '/ˈredʒ.ɪ.stə ˈləʊ.kəl.i/', '/ˈredʒ.ɪ.stɚ ˈloʊ.kəl.i/', 'RE-gis-ter LO-cal-ly', 's’inscrire auprès des services locaux', 'Remember to register locally with a GP practice during your first fortnight.', 'Pensez à vous inscrire chez un médecin traitant dès vos deux premières semaines.', '« GP » (General Practitioner) = médecin généraliste au RU.'],
+    ['housewarming gathering', 'n.', '/ˈhaʊs.wɔː.mɪŋ ˈɡæð.ər.ɪŋ/', '/ˈhaʊs.wɔːr.mɪŋ ˈɡæð.ɚ.ɪŋ/', 'HOUSE-war-ming GA-the-ring', 'pendaison de crémaillère', 'A relaxed housewarming gathering is a lovely way to introduce yourself to the street.', 'Une pendaison de crémaillère détendue est une belle façon de se présenter à la rue.', 'Convivialité anglo-saxonne.'],
+    ['word of mouth', 'n. phr.', '/ˌwɜːd əv ˈmaʊθ/', '/ˌwɝːd əv ˈmaʊθ/', 'WORD of mouth', 'bouche-à-oreille', 'We found our trusted electrician purely through word of mouth from neighbours.', 'Nous avons trouvé notre électricien de confiance uniquement par bouche-à-oreille.', 'Incontournable en vie de quartier.'],
+  ],
+};
+
+const D2 = 'Logement, Déménagement & Démarches';
+const H_SPOTS: SpotTuple[] = HOME_SPOTS.slice(0, 6);
+
+const rawSpecs: Array<{
+  id: number;
+  titleFr: string;
+  titleEn: string;
+  summaryFr: string;
+  subThemes: [string, string, string, string, string, string];
+  place: [string, string];
+  role: [string, string];
+  action: [string, string];
+  topic: [string, string];
+  packs: [RawVocab[], RawVocab[], RawVocab[], RawVocab[], RawVocab[], RawVocab[]];
+}> = [
+  {
+    id: 331,
+    titleFr: 'Rénover et décorer son intérieur : règles de vie commune et organisation',
+    titleEn: 'Renovating and Decorating Your Home: Shared Rules and Daily Organisation',
+    summaryFr: 'Organiser des travaux ou une décoration intérieure en anglais B2 en coordonnant artisans, voisins et règles de vie commune avec courtoisie.',
+    subThemes: ['Planifier les travaux et l’harmonie', 'Demander des devis détaillés', 'Informer les voisins avec tact', 'Coopérer avec les artisans', 'Gérer poussière, horaires et rangement', 'Célébrer son intérieur rénové'],
+    place: ['during a home renovation', 'pendant une rénovation d’intérieur'],
+    role: ['interior decorator', 'artisan décorateur'],
+    action: ['coordinating home renovation rules', 'coordonner les règles d’une rénovation'],
+    topic: ['home renovation organisation', 'l’organisation d’une rénovation'],
+    packs: [B2E_HOME_PACKS.b2e_renovate, P.decor_furnishing, P.tradespeople, P.neighbours, P.diy_maintenance, B2E_HOME_PACKS.b2e_solutions],
+  },
+  {
+    id: 340,
+    titleFr: 'Ouvrir un compte et gérer son budget : règles de vie commune et organisation',
+    titleEn: 'Opening an Account and Budgeting: Shared Rules and Daily Organisation',
+    summaryFr: 'Gérer un budget individuel ou partagé en anglais B2 : virements permanents, caisse commune, épargne de précaution et transparence entre proches.',
+    subThemes: ['Ouvrir et paramétrer son compte', 'Organiser les dépenses partagées', 'Mettre en place virements et alertes', 'Éviter les frais cachés', 'Constituer une réserve pour imprévus', 'Faire un point mensuel serein'],
+    place: ['at a local bank branch', 'à la banque ou en gestion du foyer'],
+    role: ['bank adviser', 'conseiller bancaire'],
+    action: ['organising household finances fairly', 'organiser les finances du foyer'],
+    topic: ['shared budgeting and everyday banking', 'le budget partagé et la banque au quotidien'],
+    packs: [B2E_HOME_PACKS.b2e_budget, P.everyday_banking, P.taxes_bills, P.flatshare_life, P.household_admin, B2E_HOME_PACKS.b2e_solutions],
+  },
+  {
+    id: 344,
+    titleFr: 'Comprendre les démarches administratives : règles de vie commune et organisation',
+    titleEn: 'Navigating Everyday Paperwork: Shared Rules and Daily Organisation',
+    summaryFr: 'Organiser ses papiers, inscriptions locales et formalités partagées en anglais B2 sans stress administratif ni oubli d’échéance.',
+    subThemes: ['Classer ses justificatifs clés', 'S’inscrire auprès des services locaux', 'Partager les démarches du foyer', 'Suivre les délais et courriers officiels', 'Demander une confirmation écrite', 'Garder une trace claire des dossiers'],
+    place: ['at the local council office', 'à la mairie ou aux services locaux'],
+    role: ['council clerk', 'agent administratif'],
+    action: ['keeping local paperwork organised', 'organiser ses démarches locales'],
+    topic: ['everyday administrative organisation', 'l’organisation administrative quotidienne'],
+    packs: [P.town_hall_admin, P.id_documents, P.household_admin, P.postal_services, B2E_HOME_PACKS.b2e_settle, B2E_HOME_PACKS.b2e_solutions],
+  },
+  {
+    id: 348,
+    titleFr: 'S’installer dans une nouvelle ville : règles de vie commune et organisation',
+    titleEn: 'Settling into a New City: Shared Rules and Daily Organisation',
+    summaryFr: 'Prendre ses marques dans une nouvelle ville anglophone en anglais B2 : services de quartier, voisinage, tri sélectif et vie associative locale.',
+    subThemes: ['Découvrir les commodités du quartier', 'Effectuer les inscriptions prioritaires', 'Se présenter aux voisins', 'Respecter les règles locales et le tri', 'Trouver de bonnes adresses locales', 'Créer un vrai sentiment d’appartenance'],
+    place: ['in a new neighbourhood', 'dans un nouveau quartier'],
+    role: ['friendly neighbour', 'voisin accueillant'],
+    action: ['settling smoothly into a new city', 's’installer sereinement dans une nouvelle ville'],
+    topic: ['settling into a new city', 'l’installation dans une nouvelle ville'],
+    packs: [B2E_HOME_PACKS.b2e_settle, P.local_community, P.neighbours, P.eco_recycling, P.utilities_setup, P.town_hall_admin],
+  },
+  {
+    id: 352,
+    titleFr: 'Chercher un appartement à louer : exprimer ses besoins et obtenir une solution',
+    titleEn: 'House-Hunting and Renting: Stating Needs and Getting Solutions',
+    summaryFr: 'Formuler ses critères locatifs avec précision en anglais B2, négocier les ajustements avant signature et obtenir des réponses fiables des agences.',
+    subThemes: ['Définir ses critères non négociables', 'Poser les questions clés en visite', 'Signaler un point à corriger avant entrée', 'Clarifier les clauses du bail', 'Obtenir des engagements écrits', 'Finaliser sereinement sa location'],
+    place: ['at a letting agency', 'en agence immobilière'],
+    role: ['letting agent', 'agent immobilier'],
+    action: ['stating housing needs clearly', 'formuler clairement ses critères locatifs'],
+    topic: ['purposeful house-hunting', 'la recherche ciblée d’un logement'],
+    packs: [P.property_search, P.viewing_home, P.lease_terms, B2E_HOME_PACKS.b2e_solutions, P.inventory_check, B2E_HOME_PACKS.b2e_budget],
+  },
+  {
+    id: 356,
+    titleFr: 'Discuter avec son propriétaire ou son agence : exprimer ses besoins et obtenir une solution',
+    titleEn: 'Talking to Your Landlord or Agency: Stating Needs and Getting Solutions',
+    summaryFr: 'Communiquer avec son propriétaire ou son agence en anglais B2 avec calme et fermeté pour obtenir des réparations, aménagements ou régularisations rapides.',
+    subThemes: ['Décrire un besoin concret sans tension', 'Fixer un délai raisonnable d’action', 'S’appuyer sur les clauses du bail', 'Relancer avec une trace écrite', 'Négocier un geste ou un arrangement', 'Confirmer la résolution par écrit'],
+    place: ['with your landlord or agency', 'avec votre propriétaire ou agence'],
+    role: ['landlord', 'propriétaire'],
+    action: ['getting prompt solutions from a landlord', 'obtenir des solutions rapides du propriétaire'],
+    topic: ['constructive landlord communication', 'le dialogue constructif avec son propriétaire'],
+    packs: [B2E_HOME_PACKS.b2e_solutions, P.lease_terms, P.repairs_reporting, P.contract_dispute, P.inventory_check, P.moving_out],
+  },
+  {
+    id: 365,
+    titleFr: 'Organiser un déménagement complet : exprimer ses besoins et obtenir une solution',
+    titleEn: 'Organising a Full Move: Stating Needs and Getting Solutions',
+    summaryFr: 'Coordonner déménageurs, état des lieux, transfert de contrats et imprévus du jour J en anglais B2 avec sang-froid.',
+    subThemes: ['Cadrer les besoins avec les déménageurs', 'Préparer cartons et objets fragiles', 'Réussir l’état des lieux de sortie', 'Transférer énergie et courrier', 'Résoudre un contretemps le jour J', 'Confirmer la remise des clés'],
+    place: ['on moving day', 'le jour du déménagement'],
+    role: ['removals coordinator', 'responsable de déménagement'],
+    action: ['solving moving-day logistics', 'gérer la logistique du déménagement'],
+    topic: ['stress-free moving logistics', 'la logistique sereine d’un déménagement'],
+    packs: [P.moving_logistics, P.moving_out, P.inventory_check, P.utilities_setup, P.postal_services, B2E_HOME_PACKS.b2e_solutions],
+  },
+  {
+    id: 369,
+    titleFr: 'Gérer les factures, assurances et contrats : exprimer ses besoins et obtenir une solution',
+    titleEn: 'Handling Bills, Insurance and Contracts: Stating Needs and Getting Solutions',
+    summaryFr: 'Contacter assurances et fournisseurs en anglais B2 pour corriger une facture, ajuster une garantie ou résilier proprement un contrat.',
+    subThemes: ['Signaler une anomalie de facturation', 'Vérifier l’étendue de sa couverture', 'Déclarer un sinistre domestique', 'Demander un geste commercial', 'Résilier ou renégocier un abonnement', 'Archiver les confirmations écrites'],
+    place: ['on a customer service call', 'avec un service client ou assureur'],
+    role: ['claims adviser', 'conseiller sinistres et contrats'],
+    action: ['resolving billing and insurance queries', 'régler factures et dossiers d’assurance'],
+    topic: ['household contracts and claims', 'les contrats et assurances du foyer'],
+    packs: [P.home_insurance, P.taxes_bills, P.contract_dispute, B2E_HOME_PACKS.b2e_solutions, B2E_HOME_PACKS.b2e_budget, P.utilities_setup],
+  },
+  {
+    id: 373,
+    titleFr: 'Vivre en colocation harmonieuse : exprimer ses besoins et obtenir une solution',
+    titleEn: 'Living Happily with Flatmates: Stating Needs and Getting Solutions',
+    summaryFr: 'Aborder les petits frottements de colocation en anglais B2 avec bienveillance : ménage, invités, calme nocturne et budget partagé.',
+    subThemes: ['Exprimer un besoin sans reproche', 'Répartir équitablement les tâches', 'Gérer la cagnotte commune', 'Trouver un terrain d’entente sur le bruit', 'Accueillir les invités avec respect', 'Faire un point convivial régulier'],
+    place: ['in a flatshare meeting', 'lors d’un point entre colocataires'],
+    role: ['flatmate', 'colocataire'],
+    action: ['resolving flatshare needs amicably', 'trouver des solutions en colocation'],
+    topic: ['harmonious flatshare agreements', 'l’entente quotidienne en colocation'],
+    packs: [P.flatshare_life, B2E_HOME_PACKS.b2e_budget, P.household_admin, P.eco_recycling, P.neighbours, B2E_HOME_PACKS.b2e_solutions],
+  },
+  {
+    id: 377,
+    titleFr: 'Faire réparer une panne domestique : exprimer ses besoins et obtenir une solution',
+    titleEn: 'Getting Home Repairs Done: Stating Needs and Getting Solutions',
+    summaryFr: 'Décrire avec précision une fuite, coupure de chauffage ou panne électrique en anglais B2, obtenir un rendez-vous rapide et valider l’intervention.',
+    subThemes: ['Décrire clairement le dysfonctionnement', 'Évaluer l’urgence et la sécurité', 'Convenir d’un créneau d’intervention', 'Demander un devis détaillé', 'Vérifier la réparation effectuée', 'Obtenir facture et garantie'],
+    place: ['at home with a tradesperson', 'à domicile avec un artisan'],
+    role: ['qualified tradesperson', 'artisan qualifié'],
+    action: ['arranging reliable home repairs', 'organiser des réparations fiables'],
+    topic: ['timely domestic repairs', 'les réparations domestiques rapides'],
+    packs: [P.repairs_reporting, P.tradespeople, P.home_safety, P.diy_maintenance, B2E_HOME_PACKS.b2e_solutions, B2E_HOME_PACKS.b2e_renovate],
+  },
+  {
+    id: 381,
+    titleFr: 'Rénover et décorer son intérieur : exprimer ses besoins et obtenir une solution',
+    titleEn: 'Renovating and Decorating Your Home: Stating Needs and Getting Solutions',
+    summaryFr: 'Piloter ses choix d’aménagement et résoudre les aléas de chantier en anglais B2 : matériaux, délais, retouches et finitions soignées.',
+    subThemes: ['Expliquer le rendu recherché', 'Comparer matériaux et finitions', 'Ajuster le budget sans sacrifier la qualité', 'Gérer un retard de livraison', 'Demander une retouche avec tact', 'Réceptionner les travaux sereinement'],
+    place: ['in a home showroom or site visit', 'en magasin déco ou sur le chantier'],
+    role: ['renovation contractor', 'maître d’œuvre'],
+    action: ['communicating renovation needs clearly', 'exprimer ses attentes de rénovation'],
+    topic: ['renovation choices and solutions', 'les choix et solutions de rénovation'],
+    packs: [B2E_HOME_PACKS.b2e_renovate, P.decor_furnishing, P.tradespeople, B2E_HOME_PACKS.b2e_solutions, P.diy_maintenance, P.home_safety],
+  },
+  {
+    id: 390,
+    titleFr: 'Ouvrir un compte et gérer son budget : exprimer ses besoins et obtenir une solution',
+    titleEn: 'Opening an Account and Budgeting: Stating Needs and Getting Solutions',
+    summaryFr: 'Dialoguer efficacement avec sa banque en anglais B2 : carte bloquée, contestation de frais, plafonds de paiement et conseils d’épargne.',
+    subThemes: ['Expliquer une demande bancaire précise', 'Contester un frais injustifié', 'Ajuster plafonds et virements', 'Sécuriser ses paiements courants', 'Demander un geste commercial', 'Confirmer la mise à jour du dossier'],
+    place: ['with a banking specialist', 'avec un conseiller bancaire'],
+    role: ['account manager', 'chargé de clientèle bancaire'],
+    action: ['getting clear banking solutions', 'obtenir des solutions bancaires claires'],
+    topic: ['everyday banking problem-solving', 'la résolution de questions bancaires'],
+    packs: [P.everyday_banking, B2E_HOME_PACKS.b2e_budget, B2E_HOME_PACKS.b2e_solutions, P.contract_dispute, P.taxes_bills, P.id_documents],
+  },
+  {
+    id: 394,
+    titleFr: 'Comprendre les démarches administratives : exprimer ses besoins et obtenir une solution',
+    titleEn: 'Navigating Everyday Paperwork: Stating Needs and Getting Solutions',
+    summaryFr: 'Débloquer un dossier administratif en anglais B2 : demander une attestation, corriger une erreur d’état civil et obtenir une réponse claire au guichet.',
+    subThemes: ['Exposer clairement l’objet de sa démarche', 'Vérifier les pièces justificatives', 'Signaler une erreur sur un document', 'Demander un suivi de dossier', 'Obtenir un récépissé ou une attestation', 'Remercier et confirmer la suite'],
+    place: ['at an administrative service desk', 'au guichet d’un service public'],
+    role: ['case officer', 'agent d’accueil administratif'],
+    action: ['resolving administrative requests smoothly', 'résoudre une démarche administrative'],
+    topic: ['administrative troubleshooting', 'le déblocage de démarches courantes'],
+    packs: [P.town_hall_admin, P.id_documents, B2E_HOME_PACKS.b2e_solutions, P.postal_services, P.household_admin, B2E_HOME_PACKS.b2e_settle],
+  },
+  {
+    id: 398,
+    titleFr: 'S’installer dans une nouvelle ville : exprimer ses besoins et obtenir une solution',
+    titleEn: 'Settling into a New City: Stating Needs and Getting Solutions',
+    summaryFr: 'Surmonter les premiers obstacles pratiques d’une installation en ville anglophone en anglais B2 : médecin, transports, écoles, services et entraide locale.',
+    subThemes: ['Demander des conseils fiables au quartier', 'Finaliser ses abonnements essentiels', 'Trouver professionnels et commerces utiles', 'Résoudre un petit souci d’installation', 'S’impliquer dans la vie locale', 'Bâtir des repères durables'],
+    place: ['in a community welcome centre', 'dans un centre d’accueil local'],
+    role: ['community adviser', 'conseiller de quartier'],
+    action: ['finding practical solutions when relocating', 'trouver des solutions lors d’une installation'],
+    topic: ['practical relocation solutions', 'les solutions pratiques d’installation'],
+    packs: [B2E_HOME_PACKS.b2e_settle, P.local_community, P.utilities_setup, B2E_HOME_PACKS.b2e_solutions, P.neighbours, P.town_hall_admin],
+  },
+];
+
+export const BATCH6_B2_HOME: BatchModuleSpec[] = rawSpecs.map((s, idx) =>
+  mkSpec({
+    id: s.id,
+    domain: D2,
+    titleFr: s.titleFr,
+    titleEn: s.titleEn,
+    summaryFr: s.summaryFr,
+    subThemes: s.subThemes,
+    place: s.place,
+    role: s.role,
+    action: s.action,
+    topic: s.topic,
+    objectives: [
+      `Maîtriser 150 expressions B2 (API RP/US) pour ${s.action[1]} avec précision et sérénité.`,
+      `Employer avec justesse les temps complexes, la politesse ferme et les tournures d’organisation B2.`,
+      `Conduire 20 mises en situation réalistes ${s.place[1]} et obtenir des engagements clairs.`,
+      `Valider ses acquis grâce à 60 exercices progressifs et leur corrigé intégral 1 pour 1.`,
+    ],
+    spots: H_SPOTS,
+    ukUs: [
+      HOME_UK_US[idx % HOME_UK_US.length],
+      HOME_UK_US[(idx + 1) % HOME_UK_US.length],
+      HOME_UK_US[(idx + 2) % HOME_UK_US.length],
+    ],
+    ff: [
+      HOME_FF[idx % HOME_FF.length],
+      HOME_FF[(idx + 1) % HOME_FF.length],
+      HOME_FF[(idx + 2) % HOME_FF.length],
+    ],
+    vocab: assembleVocab(s.packs),
+  })
+);

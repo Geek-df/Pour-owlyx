@@ -1,0 +1,252 @@
+import { assembleVocab, mkSpec, type RawVocab, type SpotTuple } from '../batch5/helpers';
+import type { BatchModuleSpec } from '../batch3/composer';
+import { SOCIETY_FF, SOCIETY_PACKS as P, SOCIETY_SPOTS, SOCIETY_UK_US } from '../batch5/b1_d5_bank';
+
+const B2E_SOC_PACKS: Record<string, RawVocab[]> = {
+  b2e_encourage: [
+    ['small manageable step', 'n. phr.', '/smɔːl ˈmæn.ɪ.dʒə.bəl step/', '', 'SMALL MA-na-ge-a-ble step', 'petite étape réaliste et accessible', 'Start with one small manageable step this week rather than trying to overhaul everything.', 'Commence par une petite étape réaliste cette semaine plutôt que tout bouleverser.', 'Ton encourageant et pragmatique B2.'],
+    ['no shame in starting small', 'phr.', '/nəʊ ʃeɪm ɪn ˈstɑː.tɪŋ smɔːl/', '/noʊ ʃeɪm ɪn ˈstɑːr.tɪŋ smɔːl/', 'NO shame in STAR-ting small', 'aucune honte à commencer modestement', 'There’s no shame in starting small—every lasting habit begins modestly.', 'Il n’y a aucune honte à commencer modestement : toute habitude durable naît ainsi.', 'Rassure sans infantiliser.'],
+    ['to cheer someone on', 'v. phr.', '/tʃɪə ˈsʌm.wʌn ɒn/', '/tʃɪr ˈsʌm.wʌn ɑːn/', 'CHEER some-one on', 'encourager chaleureusement quelqu’un', 'Having friends who cheer you on makes returning to evening classes genuinely joyful.', 'Avoir des amis qui t’encouragent rend la reprise des cours du soir vraiment joyeuse.', 'Phrasal verb chaleureux et courant.'],
+    ['gentle reassurance', 'n. uncount.', '/ˈdʒen.təl ˌriː.əˈʃʊə.rəns/', '/ˈdʒen.təl ˌriː.əˈʃʊr.əns/', 'GEN-tle re-as-SU-rance', 'réconfort doux et apaisant', 'Sometimes people don’t want a long speech—just gentle reassurance that they’re doing fine.', 'Parfois les gens n’attendent pas un grand discours, juste un doux mot rassurant.', 'Nuance émotionnelle fine.'],
+    ['ripple effect', 'n.', '/ˈrɪp.əl ɪˈfekt/', '', 'RIP-ple ef-FECT', 'effet d’entraînement positif', 'One neighbourhood repair café can create a wonderful ripple effect across the whole town.', 'Un seul café-réparation de quartier peut créer un bel effet d’entraînement dans toute la ville.', 'Parfait pour écologie, bénévolat et vie locale.'],
+  ],
+  b2e_lessons: [
+    ['hard-won wisdom', 'n. uncount.', '/ˌhɑːd.wʌn ˈwɪz.dəm/', '/ˌhɑːrd.wʌn ˈwɪz.dəm/', 'HARD-won WIS-dom', 'sagesse acquise par l’expérience', 'Looking back, that tricky year left me with a bit of hard-won wisdom about patience.', 'Avec le recul, cette année délicate m’a laissé une sagesse précieuse sur la patience.', 'Exprime la maturité sans solennité excessive.'],
+    ['blessing in disguise', 'n. phr.', '/ˌbles.ɪŋ ɪn dɪsˈɡaɪz/', '', 'BLES-sing in dis-GUISE', 'un mal pour un bien', 'Losing out on that first flat turned out to be a blessing in disguise.', 'Ne pas avoir eu ce premier appartement s’est avéré un mal pour un bien.', 'Idiome anglais ultra-fréquent pour tirer une leçon.'],
+    ['to make peace with the past', 'v. phr.', '/meɪk piːs wɪð ðə pɑːst/', '/meɪk piːs wɪð ðə pæst/', 'MAKE peace with the past', 'faire la paix avec le passé', 'Talking things through openly helped both sisters make peace with the past.', 'Mettre les choses à plat ouvertement a aidé les deux sœurs à faire la paix avec le passé.', 'Expression émotionnelle juste et naturelle.'],
+    ['to know better next time', 'v. phr.', '/nəʊ ˈbet.ə nekst taɪm/', '/noʊ ˈbet.ɚ nekst taɪm/', 'KNOW BET-ter next time', 'être plus avisé la prochaine fois', 'I paid a little too much for that second-hand bike, so I’ll know better next time!', 'J’ai payé un peu cher ce vélo d’occasion, je serai plus avisé la prochaine fois !', 'Ton léger et lucide.'],
+    ['quiet growth', 'n. uncount.', '/ˈkwaɪ.ət ɡrəʊθ/', '/ˈkwaɪ.ət ɡroʊθ/', 'QUI-et growth', 'maturation discrète et profonde', 'Real confidence rarely arrives overnight; it comes from quiet growth over several seasons.', 'La vraie confiance arrive rarement en un jour ; elle naît d’une maturation discrète.', 'Vocabulaire introspectif B2.'],
+  ],
+  b2e_deal: [
+    ['fair market value', 'n. phr.', '/feə ˈmɑː.kɪt ˈvæl.juː/', '/fer ˈmɑːr.kɪt ˈvæl.juː/', 'FAIR MAR-ket VA-lue', 'prix juste correspondant au marché', 'Checking comparable listings helps both sides agree on a fair market value quickly.', 'Vérifier des annonces comparables aide les deux parties à s’accorder sur un prix juste.', 'Utile pour achats d’occasion et services.'],
+    ['wear and tear', 'n. uncount.', '/ˌweər ənd ˈteə/', '/ˌwer ənd ˈter/', 'WEAR and tear', 'usure normale d’usage', 'Aside from light wear and tear on the armrests, the wooden chair is rock solid.', 'Hormis une légère usure sur les accoudoirs, cette chaise en bois est très solide.', 'Expression incontournable en seconde main.'],
+    ['to meet halfway', 'v. phr.', '/miːt ˌhɑːfˈweɪ/', '/miːt ˌhæfˈweɪ/', 'MEET half-WAY', 'couper la poire en deux / faire chacun un pas', 'You’re asking ninety and I offered seventy—shall we meet halfway at eighty?', 'Vous en demandez quatre-vingt-dix et j’ai proposé soixante-dix : coupons la poire en deux à quatre-vingts ?', 'Idiome de négociation amicale.'],
+    ['no hard feelings', 'phr.', '/nəʊ hɑːd ˈfiː.lɪŋz/', '/noʊ hɑːrd ˈfiː.lɪŋz/', 'NO hard FEE-lings', 'sans rancune', 'If the price doesn’t work for you, no hard feelings at all—thanks for letting me inspect it.', 'Si le prix ne vous convient pas, sans aucune rancune : merci de m’avoir laissé l’examiner.', 'Clôt poliment toute négociation.'],
+    ['second-hand bargain', 'n.', '/ˌsek.ənd.hænd ˈbɑː.ɡɪn/', '/ˌsek.ənd.hænd ˈbɑːr.ɡɪn/', 'SE-cond-hand BAR-gain', 'bonne affaire d’occasion', 'Weekend flea markets are brilliant for spotting a genuine second-hand bargain.', 'Les brocantes du week-end sont idéales pour dénicher une vraie bonne affaire.', '« Bargain » se prononce /ˈbɑː.ɡɪn/ (pas « bar-gaine »).'],
+  ],
+  b2e_civic_action: [
+    ['grassroots initiative', 'n.', '/ˈɡrɑːs.ruːts ɪˈnɪʃ.ə.tɪv/', '/ˈɡræs.ruːts ɪˈnɪʃ.ə.tɪv/', 'GRASS-roots i-NI-ti-a-tive', 'initiative citoyenne locale', 'A simple grassroots initiative turned a forgotten corner plot into a community herb garden.', 'Une simple initiative locale a transformé une parcelle oubliée en jardin aromatique partagé.', 'Terme clé de la vie associative anglophone.'],
+    ['lifelong curiosity', 'n. uncount.', '/ˈlaɪf.lɒŋ ˌkjʊə.riˈɒs.ə.ti/', '/ˈlaɪf.lɔːŋ ˌkjʊr.iˈɑː.sə.ti/', 'LIFE-long cu-ri-O-si-ty', 'curiosité qui accompagne toute la vie', 'Keeping a spirit of lifelong curiosity makes every decade feel fresh and open.', 'Garder une curiosité vivante toute sa vie rend chaque décennie ouverte et stimulante.', 'Relie apprentissage et épanouissement.'],
+    ['shared stewardship', 'n. uncount.', '/ʃeəd ˈstjuː.əd.ʃɪp/', '/ʃerd ˈstuː.ɚd.ʃɪp/', 'SHARED STEW-ard-ship', 'responsabilité partagée de préservation', 'Clean parks and rivers depend on a sense of shared stewardship among residents.', 'Des parcs et rivières propres reposent sur le soin partagé des habitants.', 'Vocabulaire écologique posé et positif.'],
+    ['neighbourly kindness', 'n. uncount.', '/ˈneɪ.bə.li ˈkaɪnd.nəs/', '/ˈneɪ.bɚ.li ˈkaɪnd.nəs/', 'NEIGH-bour-ly KIND-ness', 'bienveillance de voisinage', 'Small acts of neighbourly kindness make even a huge metropolis feel human.', 'De petits gestes de bienveillance de voisinage rendent même une grande métropole humaine.', 'Chaleur et nuance relationnelle.'],
+    ['to pay it forward', 'v. phr.', '/peɪ ɪt ˈfɔː.wəd/', '/peɪ ɪt ˈfɔːr.wɚd/', 'PAY it FOR-ward', 'transmettre à son tour un bienfait reçu', 'Someone tutored me for free as a student, so I love paying it forward today.', 'Quelqu’un m’a aidé gratuitement quand j’étais étudiant, alors j’aime transmettre à mon tour.', 'Expression généreuse très répandue.'],
+  ],
+};
+
+const D5 = 'Émotions, Récits personnels & Société';
+const S_SPOTS: SpotTuple[] = SOCIETY_SPOTS.slice(0, 6);
+
+const rawSpecs: Array<{
+  id: number;
+  titleFr: string;
+  titleEn: string;
+  summaryFr: string;
+  subThemes: [string, string, string, string, string, string];
+  place: [string, string];
+  role: [string, string];
+  action: [string, string];
+  topic: [string, string];
+  packs: [RawVocab[], RawVocab[], RawVocab[], RawVocab[], RawVocab[], RawVocab[]];
+}> = [
+  {
+    id: 334,
+    titleFr: 'Parler d’écologie et de gestes du quotidien : conseiller, rassurer et encourager',
+    titleEn: 'Talking About Sustainability in Daily Life: Advising, Reassuring and Encouraging',
+    summaryFr: 'Parler d’écologie concrète en anglais B2 sur un ton positif : proposer des gestes accessibles, déculpabiliser et encourager l’effet d’entraînement.',
+    subThemes: ['Proposer des gestes simples et réalistes', 'Rassurer face à l’éco-anxiété', 'Valoriser les progrès même modestes', 'Partager des initiatives de quartier', 'Encourager réparation et seconde main', 'Célébrer l’effet d’entraînement collectif'],
+    place: ['at a neighbourhood green meetup', 'lors d’une rencontre locale sur l’écologie'],
+    role: ['community organiser', 'animateur d’atelier écologique'],
+    action: ['encouraging practical everyday green habits', 'encourager des gestes écologiques concrets'],
+    topic: ['encouraging daily sustainability', 'l’écologie quotidienne bienveillante'],
+    packs: [P.ecology_climate, B2E_SOC_PACKS.b2e_encourage, B2E_SOC_PACKS.b2e_civic_action, P.habits_change, B2E_SOC_PACKS.b2e_deal, P.civic_everyday],
+  },
+  {
+    id: 338,
+    titleFr: 'Discuter d’éducation et d’apprentissage continu : conseiller, rassurer et encourager',
+    titleEn: 'Discussing Education and Lifelong Learning: Advising, Reassuring and Encouraging',
+    summaryFr: 'Encourager la reprise d’études ou l’apprentissage à tout âge en anglais B2 : rassurer sur le rythme, partager des méthodes réalistes et célébrer la curiosité.',
+    subThemes: ['Rassurer quelqu’un qui reprend une formation', 'Proposer des routines d’étude réalistes', 'Dédramatiser les erreurs d’apprentissage', 'Valoriser la curiosité toute la vie', 'S’entraider entre apprenants adultes', 'Fêter chaque palier franchi'],
+    place: ['at an adult learning café', 'dans un atelier d’apprentissage adulte'],
+    role: ['study mentor', 'mentor d’apprentissage'],
+    action: ['encouraging lifelong learners', 'encourager l’apprentissage à tout âge'],
+    topic: ['lifelong learning encouragement', 'l’encouragement à l’apprentissage continu'],
+    packs: [P.lifelong_learning, B2E_SOC_PACKS.b2e_encourage, B2E_SOC_PACKS.b2e_civic_action, P.habits_change, P.growth_resilience, P.future_hopes],
+  },
+  {
+    id: 342,
+    titleFr: 'Évoquer le bénévolat et la vie associative : conseiller, rassurer et encourager',
+    titleEn: 'Volunteering and Community Life: Advising, Reassuring and Encouraging',
+    summaryFr: 'Parler d’engagement associatif en anglais B2 : conseiller pour trouver une cause adaptée à son temps disponible, accueillir les nouveaux bénévoles et motiver.',
+    subThemes: ['Trouver un engagement adapté à son rythme', 'Rassurer un futur bénévole hésitant', 'Décrire l’impact des actions locales', 'Accueillir chaleureusement les nouveaux', 'Transmettre le goût de l’entraide', 'Préserver son énergie dans l’engagement'],
+    place: ['at a local community fair', 'lors d’un forum associatif de quartier'],
+    role: ['volunteer coordinator', 'coordinateur bénévole'],
+    action: ['welcoming and encouraging volunteers', 'conseiller et encourager les bénévoles'],
+    topic: ['volunteering and civic encouragement', 'le bénévolat et l’entraide locale'],
+    packs: [P.volunteering, B2E_SOC_PACKS.b2e_civic_action, B2E_SOC_PACKS.b2e_encourage, P.civic_everyday, P.diversity_respect, P.conversation_warmth],
+  },
+  {
+    id: 346,
+    titleFr: 'Négocier un achat d’occasion ou un service : conseiller, rassurer et encourager',
+    titleEn: 'Negotiating Second-Hand Deals and Services: Advising, Reassuring and Encouraging',
+    summaryFr: 'Négocier un achat d’occasion ou un petit service en anglais B2 avec aisance et courtoisie : évaluer la valeur, proposer un compromis juste et conseiller un proche.',
+    subThemes: ['Vérifier l’état et l’usure normale', 'Estimer un prix de marché équitable', 'Proposer de couper la poire en deux', 'Rassurer un ami timide pour négocier', 'Refuser ou conclure sans rancune', 'Célébrer les belles trouvailles durables'],
+    place: ['at a weekend flea market', 'sur une brocante ou en achat d’occasion'],
+    role: ['friendly seller', 'vendeur particulier'],
+    action: ['negotiating second-hand deals politely', 'négocier courtoisement un achat d’occasion'],
+    topic: ['fair second-hand negotiations', 'la négociation juste d’occasion'],
+    packs: [B2E_SOC_PACKS.b2e_deal, B2E_SOC_PACKS.b2e_encourage, P.opinions_debate, P.conversation_warmth, P.ecology_climate, B2E_SOC_PACKS.b2e_lessons],
+  },
+  {
+    id: 355,
+    titleFr: 'Exprimer ses émotions avec justesse : tirer une leçon d’une expérience passée',
+    titleEn: 'Expressing Emotions Accurately: Reflecting on Lessons Learned',
+    summaryFr: 'Mettre des mots nuancés sur ses émotions passées en anglais B2, prendre du recul sur un moment intense et exprimer ce qu’il vous a appris.',
+    subThemes: ['Nommer des émotions complexes avec finesse', 'Revenir sereinement sur un moment fort', 'Distinguer ressenti immédiat et recul', 'Formuler ce que l’expérience a changé', 'Accueillir les émotions des autres', 'Exprimer sa maturité émotionnelle'],
+    place: ['in a heart-to-heart conversation', 'lors d’une conversation sincère'],
+    role: ['trusted confidant', 'ami de confiance'],
+    action: ['reflecting accurately on past emotions', 'analyser ses émotions passées avec recul'],
+    topic: ['emotional awareness and lessons learned', 'la justesse émotionnelle et le recul'],
+    packs: [P.emotions_nuance, B2E_SOC_PACKS.b2e_lessons, P.growth_resilience, P.empathy_support, P.year_reflection, P.stress_wellbeing],
+  },
+  {
+    id: 359,
+    titleFr: 'Raconter un souvenir d’enfance marquant : tirer une leçon d’une expérience passée',
+    titleEn: 'Sharing a Vivid Childhood Memory: Reflecting on Lessons Learned',
+    summaryFr: 'Raconter un souvenir d’enfance en anglais B2 avec relief et tendresse, puis montrer comment cet épisode éclaire encore vos choix d’adulte.',
+    subThemes: ['Planter le décor sensoriel du souvenir', 'Évoquer un proche qui vous a marqué', 'Raconter une petite leçon apprise tôt', 'Relier l’enfance à qui vous êtes aujourd’hui', 'Partager une anecdote tendre ou drôle', 'Écouter les récits d’enfance des autres'],
+    place: ['during a family gathering', 'lors d’un moment convivial en famille'],
+    role: ['family member', 'proche de la famille'],
+    action: ['reflecting on formative childhood memories', 'partager les leçons d’un souvenir d’enfance'],
+    topic: ['childhood memories and lasting lessons', 'les souvenirs d’enfance fondateurs'],
+    packs: [P.personal_stories, P.family_generations, B2E_SOC_PACKS.b2e_lessons, P.emotions_nuance, P.conversation_warmth, P.year_reflection],
+  },
+  {
+    id: 363,
+    titleFr: 'Soutenir un ami qui traverse un moment difficile : tirer une leçon d’une expérience passée',
+    titleEn: 'Supporting a Friend Through Tough Times: Reflecting on Lessons Learned',
+    summaryFr: 'Accompagner un proche dans une épreuve en anglais B2 en partageant avec pudeur ce que vos propres défis vous ont appris sur la résilience.',
+    subThemes: ['Écouter avant de donner un conseil', 'Partager un vécu sans ramener tout à soi', 'Rappeler qu’un revers peut se surmonter', 'Offrir une présence concrète et calme', 'Valoriser la résilience dans le temps', 'Maintenir un lien attentif dans la durée'],
+    place: ['on a quiet walk with a close friend', 'lors d’une marche calme avec un ami'],
+    role: ['close friend', 'ami proche'],
+    action: ['supporting a friend with gentle wisdom', 'soutenir un ami avec tact et recul'],
+    topic: ['empathy and shared resilience', 'le soutien moral et la résilience'],
+    packs: [P.empathy_support, P.friendship_trust, B2E_SOC_PACKS.b2e_lessons, B2E_SOC_PACKS.b2e_encourage, P.growth_resilience, P.balance_rest],
+  },
+  {
+    id: 367,
+    titleFr: 'Gérer un malentendu dans une relation : tirer une leçon d’une expérience passée',
+    titleEn: 'Clearing Up a Misunderstanding: Reflecting on Lessons Learned',
+    summaryFr: 'Revenir sur un malentendu résolu en anglais B2 : comprendre ce qui a créé la friction, réparer durablement la confiance et mieux communiquer à l’avenir.',
+    subThemes: ['Identifier la source d’un malentendu', 'Reconnaître sa part sans se dévaloriser', 'Formuler des excuses vraies et sobres', 'Faire la paix avec l’épisode passé', 'Établir de meilleurs réflexes d’écoute', 'Renforcer la confiance après l’éclaircissement'],
+    place: ['in a calm clearing-the-air chat', 'lors d’une discussion apaisée'],
+    role: ['close friend or partner', 'proche ou partenaire'],
+    action: ['learning from resolved misunderstandings', 'tirer les leçons d’un malentendu'],
+    topic: ['rebuilding trust after misunderstandings', 'la confiance renforcée après un malentendu'],
+    packs: [P.apologies_repair, P.friendship_trust, B2E_SOC_PACKS.b2e_lessons, P.emotions_nuance, P.empathy_support, P.conversation_warmth],
+  },
+  {
+    id: 371,
+    titleFr: 'Parler de ses projets de vie et ambitions : tirer une leçon d’une expérience passée',
+    titleEn: 'Talking About Life Goals and Ambitions: Reflecting on Lessons Learned',
+    summaryFr: 'Présenter ses projets de vie en anglais B2 en s’appuyant sur les enseignements de ses expériences passées pour bâtir des choix plus lucides et sereins.',
+    subThemes: ['Faire le bilan d’un choix passé', 'Revoir ses priorités avec lucidité', 'Transformer un détour en tremplin', 'Formuler des ambitions réalistes', 'Préserver son équilibre en avançant', 'Regarder l’avenir avec calme et élan'],
+    place: ['over a reflective year-end coffee', 'lors d’un bilan personnel entre amis'],
+    role: ['thoughtful friend', 'ami de bon conseil'],
+    action: ['shaping life goals from past lessons', 'bâtir ses projets à partir de son expérience'],
+    topic: ['life goals informed by experience', 'les projets de vie mûris par l’expérience'],
+    packs: [P.life_decisions, P.future_hopes, P.year_reflection, B2E_SOC_PACKS.b2e_lessons, P.growth_resilience, P.balance_rest],
+  },
+  {
+    id: 380,
+    titleFr: 'Débattre du mode de vie en ville vs à la campagne : tirer une leçon d’une expérience passée',
+    titleEn: 'Debating City Life vs Country Living: Reflecting on Lessons Learned',
+    summaryFr: 'Comparer vie urbaine et vie à la campagne en anglais B2 à partir d’expériences concrètes : ce qu’on gagne, ce qui manque et ce qu’on apprend de chaque cadre.',
+    subThemes: ['Raconter une expérience de déménagement', 'Comparer rythme, silence et vie culturelle', 'Nuancer les idées reçues sur la campagne', 'Évoquer transports, liens et voisinage', 'Trouver son propre équilibre de vie', 'Conclure avec nuance et respect des choix'],
+    place: ['in a weekend conversation with friends', 'lors d’un débat amical le week-end'],
+    role: ['friend who moved out of town', 'ami ayant changé de cadre de vie'],
+    action: ['reflecting on city vs country experiences', 'tirer le bilan entre vie urbaine et rurale'],
+    topic: ['city vs country living lessons', 'les enseignements du choix ville ou campagne'],
+    packs: [P.city_countryside, B2E_SOC_PACKS.b2e_lessons, P.opinions_debate, P.balance_rest, P.life_decisions, B2E_SOC_PACKS.b2e_civic_action],
+  },
+  {
+    id: 384,
+    titleFr: 'Parler d’écologie et de gestes du quotidien : tirer une leçon d’une expérience passée',
+    titleEn: 'Talking About Sustainability in Daily Life: Reflecting on Lessons Learned',
+    summaryFr: 'Faire le bilan sincère de ses habitudes écologiques en anglais B2 : ce qui tient dans la durée, ce qui était trop rigide et comment rester constant sans s’épuiser.',
+    subThemes: ['Évaluer quels gestes durent vraiment', 'Abandonner la perfection culpabilisante', 'Partager une réussite concrète à la maison', 'Mesurer l’impact des choix de transport', 'Valoriser la sobriété joyeuse', 'Inspirer par le vécu plutôt que la théorie'],
+    place: ['in a practical sustainability chat', 'lors d’un retour d’expérience écologique'],
+    role: ['eco-minded neighbour', 'voisin engagé'],
+    action: ['reflecting on sustainable habits that stick', 'faire le bilan de ses habitudes écologiques'],
+    topic: ['sustainable habits that last', 'les habitudes écologiques durables'],
+    packs: [P.ecology_climate, P.habits_change, B2E_SOC_PACKS.b2e_lessons, B2E_SOC_PACKS.b2e_civic_action, P.digital_balance, P.civic_everyday],
+  },
+  {
+    id: 388,
+    titleFr: 'Discuter d’éducation et d’apprentissage continu : tirer une leçon d’une expérience passée',
+    titleEn: 'Discussing Education and Lifelong Learning: Reflecting on Lessons Learned',
+    summaryFr: 'Réfléchir à son parcours d’apprentissage en anglais B2 : un enseignant marquant, une erreur formatrice et les méthodes qui vous font progresser aujourd’hui.',
+    subThemes: ['Évoquer un professeur ou mentor décisif', 'Analyser une méthode qui n’a pas marché', 'Comprendre comment on apprend le mieux', 'Relier pratique régulière et plaisir', 'Transmettre ses astuces à d’autres', 'Cultiver l’envie d’apprendre toute sa vie'],
+    place: ['at a discussion on education', 'lors d’un échange sur l’apprentissage'],
+    role: ['educator or fellow learner', 'enseignant ou pair apprenant'],
+    action: ['reflecting on how we learn best', 'tirer les leçons de son parcours d’apprentissage'],
+    topic: ['lessons from lifelong learning', 'les leçons de l’apprentissage continu'],
+    packs: [P.lifelong_learning, B2E_SOC_PACKS.b2e_lessons, B2E_SOC_PACKS.b2e_civic_action, P.personal_stories, P.media_critical, P.growth_resilience],
+  },
+  {
+    id: 392,
+    titleFr: 'Évoquer le bénévolat et la vie associative : tirer une leçon d’une expérience passée',
+    titleEn: 'Volunteering and Community Life: Reflecting on Lessons Learned',
+    summaryFr: 'Raconter ce qu’une expérience bénévole vous a transformé en anglais B2 : rencontres inattendues, humilité, travail collectif et sens du bien commun.',
+    subThemes: ['Raconter une mission bénévole marquante', 'Évoquer ce qu’on reçoit autant qu’on donne', 'Gérer les petits défis d’une association', 'Souligner la richesse des rencontres variées', 'Savoir doser son engagement dans le temps', 'Encourager d’autres à franchir le pas'],
+    place: ['at an association wrap-up evening', 'lors d’une soirée bilan d’association'],
+    role: ['fellow volunteer', 'compagnon bénévole'],
+    action: ['reflecting on meaningful volunteering', 'partager les leçons du bénévolat'],
+    topic: ['what volunteering teaches us', 'ce que le bénévolat nous apprend'],
+    packs: [P.volunteering, B2E_SOC_PACKS.b2e_lessons, B2E_SOC_PACKS.b2e_civic_action, P.diversity_respect, P.civic_everyday, P.year_reflection],
+  },
+  {
+    id: 396,
+    titleFr: 'Négocier un achat d’occasion ou un service : tirer une leçon d’une expérience passée',
+    titleEn: 'Negotiating Second-Hand Deals and Services: Reflecting on Lessons Learned',
+    summaryFr: 'Partager avec humour et lucidité ses leçons d’achats d’occasion et de négociations en anglais B2 : repérer la vraie qualité, poser les bonnes questions et négocier sereinement.',
+    subThemes: ['Raconter une erreur d’achat devenue leçon', 'Lister les vérifications indispensables', 'Expliquer comment négocier avec respect', 'Reconnaître une vraie bonne affaire', 'Savoir dire non poliment quand il le faut', 'Transmettre ses réflexes malins aux proches'],
+    place: ['over coffee after a weekend market', 'après un tour en brocante'],
+    role: ['savvy friend', 'ami avisé'],
+    action: ['sharing smart second-hand lessons', 'partager ses leçons d’achat d’occasion'],
+    topic: ['lessons from second-hand buying', 'les leçons d’achats et négociations d’occasion'],
+    packs: [B2E_SOC_PACKS.b2e_deal, B2E_SOC_PACKS.b2e_lessons, P.personal_stories, P.opinions_debate, P.active_sport, P.conversation_warmth],
+  },
+];
+
+export const BATCH6_B2_SOCIETY: BatchModuleSpec[] = rawSpecs.map((s, idx) =>
+  mkSpec({
+    id: s.id,
+    domain: D5,
+    titleFr: s.titleFr,
+    titleEn: s.titleEn,
+    summaryFr: s.summaryFr,
+    subThemes: s.subThemes,
+    place: s.place,
+    role: s.role,
+    action: s.action,
+    topic: s.topic,
+    objectives: [
+      `Maîtriser 150 expressions B2 (API RP/US) pour ${s.action[1]} avec nuance et bienveillance.`,
+      `Articuler récits passés, regrets mesurés, conseils bienveillants et connecteurs logiques B2.`,
+      `Pratiquer 20 dialogues réalistes ${s.place[1]} sur un ton authentique et humain.`,
+      `Consolider tous les acquis grâce à 60 exercices progressifs alignés 1 pour 1 avec leur corrigé.`,
+    ],
+    spots: S_SPOTS,
+    ukUs: [
+      SOCIETY_UK_US[idx % SOCIETY_UK_US.length],
+      SOCIETY_UK_US[(idx + 1) % SOCIETY_UK_US.length],
+      SOCIETY_UK_US[(idx + 2) % SOCIETY_UK_US.length],
+    ],
+    ff: [
+      SOCIETY_FF[idx % SOCIETY_FF.length],
+      SOCIETY_FF[(idx + 1) % SOCIETY_FF.length],
+      SOCIETY_FF[(idx + 2) % SOCIETY_FF.length],
+    ],
+    vocab: assembleVocab(s.packs),
+  })
+);

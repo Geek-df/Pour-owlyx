@@ -1,0 +1,252 @@
+import { assembleVocab, mkSpec, type RawVocab, type SpotTuple } from '../batch5/helpers';
+import type { BatchModuleSpec } from '../batch3/composer';
+import { TRAVEL_FF, TRAVEL_PACKS as P, TRAVEL_SPOTS, TRAVEL_UK_US } from '../batch5/b1_d3_bank';
+
+const B2E_TRAVEL_PACKS: Record<string, RawVocab[]> = {
+  b2e_etiquette: [
+    ['unwritten custom', 'n.', '/ʌnˈrɪt.ən ˈkʌs.təm/', '', 'un-WRIT-ten CUS-tom', 'coutume tacite / usage local non écrit', 'Standing on the right on London escalators is an unwritten custom everyone expects.', 'Rester à droite dans les escalators de Londres est une coutume tacite attendue de tous.', 'Clé du savoir-vivre en voyage.'],
+    ['to blend in respectfully', 'v. phr.', '/blend ɪn rɪˈspekt.fəl.i/', '', 'BLEND in re-SPECT-ful-ly', 's’intégrer discrètement et avec respect', 'Learning five polite phrases helps you blend in respectfully wherever you go.', 'Apprendre cinq formules polies aide à s’intégrer avec respect partout.', '« Blend in » = se fondre dans le décor.'],
+    ['tipping convention', 'n.', '/ˈtɪp.ɪŋ kənˈven.ʃən/', '', 'TIP-ping con-VEN-tion', 'usage local en matière de pourboire', 'Tipping conventions differ sharply between North America, Britain and New Zealand.', 'Les usages de pourboire varient nettement entre Amérique du Nord, Royaume-Uni et Nouvelle-Zélande.', 'Évite les maladresses au restaurant.'],
+    ['small courtesy', 'n.', '/smɔːl ˈkɜː.tə.si/', '/smɔːl ˈkɝː.tə.si/', 'SMALL COUR-te-sy', 'petite marque de courtoisie', 'Small courtesies like holding a door or greeting the bus driver go a very long way.', 'Les petites courtoisies comme tenir une porte ou saluer le chauffeur font toute la différence.', '« Go a long way » = avoir beaucoup d’effet.'],
+    ['cultural misstep', 'n.', '/ˈkʌl.tʃər.əl ˈmɪs.step/', '/ˈkʌl.tʃɚ.əl ˈmɪs.step/', 'CUL-tu-ral MIS-step', 'impair culturel / petite maladresse', 'A quick smile and sincere apology smooth over almost any minor cultural misstep.', 'Un sourire franc et des excuses sincères effacent presque tout petit impair culturel.', 'Nuance B2 élégante.'],
+  ],
+  b2e_reflection: [
+    ['lasting impression', 'n.', '/ˈlɑː.stɪŋ ɪmˈpreʃ.ən/', '/ˈlæs.tɪŋ ɪmˈpreʃ.ən/', 'LAS-ting im-PRES-sion', 'impression durable / souvenir marquant', 'The quiet generosity of our Highland hosts left a lasting impression on all of us.', 'La générosité discrète de nos hôtes des Highlands nous a laissé une impression durable.', 'Parfait pour raconter un voyage au retour.'],
+    ['off-peak charm', 'n. uncount.', '/ˌɒfˈpiːk tʃɑːm/', '/ˌɔːfˈpiːk tʃɑːrm/', 'OFF-peak charm', 'charme hors saison', 'Travelling in late September gave us all the off-peak charm without the queues.', 'Voyager fin septembre nous a offert tout le charme hors saison sans les files.', '« Off-peak » = hors période d’affluence.'],
+    ['to broaden one’s horizons', 'v. phr.', '/ˈbrɔː.dən wʌnz həˈraɪ.zənz/', '/ˈbrɔː.dən wʌnz həˈraɪ.zənz/', 'BROA-den one’s ho-RI-zons', 'élargir ses horizons', 'Slow train journeys through rural towns really broaden your horizons.', 'Les trajets lents en train à travers les petites villes élargissent vraiment les horizons.', 'Idiome naturel et expressif.'],
+    ['worth every penny', 'adj. phr.', '/wɜːθ ˈev.ri ˈpen.i/', '/wɝːθ ˈev.ri ˈpen.i/', 'WORTH ev-ry PEN-ny', 'qui vaut largement son prix', 'Booking a local walking guide on the first morning was worth every penny.', 'Réserver un guide à pied le premier matin valait largement son prix.', 'Très courant pour donner un avis de retour.'],
+    ['to take stock of a journey', 'v. phr.', '/teɪk stɒk əv ə ˈdʒɜː.ni/', '/teɪk stɑːk əv ə ˈdʒɝː.ni/', 'TAKE stock of a JOUR-ney', 'faire le bilan d’un voyage', 'Looking through my notebook on the flight home helped me take stock of the journey.', 'Relire mon carnet dans l’avion du retour m’a aidé à faire le bilan du voyage.', '« Take stock of » = prendre du recul sur.'],
+  ],
+  b2e_mindful: [
+    ['low-impact travel', 'n. uncount.', '/ˌləʊˈɪm.pækt ˈtræv.əl/', '/ˌloʊˈɪm.pækt ˈtræv.əl/', 'LOW-im-pact TRA-vel', 'voyage à faible empreinte écologique', 'Low-impact travel favours rail links, independent inns and seasonal local food.', 'Le voyage sobre privilégie le train, les auberges locales et la cuisine de saison.', 'Anglais courant sur le tourisme responsable.'],
+    ['slow itinerary', 'n.', '/sləʊ aɪˈtɪn.ər.ər.i/', '/sloʊ aɪˈtɪn.ə.rer.i/', 'SLOW i-TI-ne-ra-ry', 'itinéraire pris sans précipitation', 'Choosing a slow itinerary meant staying four nights in one village instead of rushing.', 'Choisir un itinéraire lent nous a permis de rester quatre nuits dans un seul village.', 'Attention à la prononciation UK /aɪˈtɪn.ər.ər.i/ vs US /aɪˈtɪn.ə.rer.i/.'],
+    ['local livelihood', 'n.', '/ˈləʊ.kəl ˈlaɪv.li.hʊd/', '/ˈloʊ.kəl ˈlaɪv.li.hʊd/', 'LO-cal LIVE-li-hood', 'moyens de subsistance des habitants', 'Eating at family-run cafés directly supports local livelihoods.', 'Manger dans des cafés familiaux soutient directement l’économie locale.', 'Vocabulaire citoyen B2.'],
+    ['to leave no trace', 'v. phr.', '/liːv nəʊ treɪs/', '/liːv noʊ treɪs/', 'LEAVE no trace', 'ne laisser aucune trace derrière soi', 'Hikers on coastal paths follow a strict leave-no-trace ethic.', 'Les randonneurs sur les sentiers côtiers suivent la règle de ne laisser aucune trace.', 'Expression phare de randonnée anglophone.'],
+    ['genuine encounter', 'n.', '/ˈdʒen.ju.ɪn ɪnˈkaʊn.tə/', '/ˈdʒen.ju.ɪn ɪnˈkaʊn.tɚ/', 'GE-nu-ine en-COUN-ter', 'rencontre authentique', 'Staying in a small guesthouse often sparks genuine encounters you never forget.', 'Dormir dans une petite maison d’hôtes suscite souvent des rencontres inoubliables.', 'Attention : « genuine » se prononce /ˈdʒen.ju.ɪn/ (pas « gé-nu-ine »).'],
+  ],
+  b2e_story: [
+    ['vivid anecdote', 'n.', '/ˈvɪv.ɪd ˈæn.ɪk.dəʊt/', '/ˈvɪv.ɪd ˈæn.ɪk.doʊt/', 'VI-vid A-nec-dote', 'anecdote vivante et imagée', 'He held the whole table rapt with a vivid anecdote about a ferry crossing in Cornwall.', 'Il a captivé toute la table avec une anecdote vivante sur une traversée en Cornouailles.', 'Enrichit tout récit de voyage.'],
+    ['unplanned scenic detour', 'n.', '/ʌnˈplænd ˈsiː.nɪk ˈdiː.tʊə/', '/ʌnˈplænd ˈsiː.nɪk ˈdiː.tʊr/', 'un-PLANNED SCE-nic DE-tour', 'détour pittoresque imprévu', 'Our unplanned scenic detour led us straight to a tiny harbour market just opening.', 'Notre détour pittoresque imprévu nous a menés tout droit à un petit marché portuaire.', '« Detour » : accent sur la 1re syllabe en UK/US courant.'],
+    ['funny in hindsight', 'adj. phr.', '/ˈfʌn.i ɪn ˈhaɪnd.saɪt/', '', 'FUN-ny in HIND-sight', 'drôle avec le recul', 'Missing the last bus felt stressful then, though it’s genuinely funny in hindsight.', 'Rater le dernier bus semblait stressant sur le coup, mais c’est vraiment drôle avec le recul.', '« In hindsight » = avec le recul (indispensable B2).'],
+    ['hospitality of strangers', 'n. phr.', '/ˌhɒs.pɪˈtæl.ə.ti əv ˈstreɪn.dʒəz/', '/ˌhɑːs.pəˈtæl.ə.ti əv ˈstreɪn.dʒɚz/', 'hos-pi-TA-li-ty of STRAN-gers', 'hospitalité d’inconnus bienveillants', 'Nothing restores your faith in people like the warmth and hospitality of strangers.', 'Rien ne redonne confiance en l’humain comme l’hospitalité d’inconnus.', 'Tournure narrative chaleureuse.'],
+    ['to swap travel tips', 'v. phr.', '/swɒp ˈtræv.əl tɪps/', '/swɑːp ˈtræv.əl tɪps/', 'SWAP TRA-vel tips', 'échanger ses bons plans de voyage', 'We spent an hour on the train swapping travel tips with a couple from Edinburgh.', 'Nous avons passé une heure dans le train à échanger des bons plans avec un couple d’Édimbourg.', '« Swap » = échanger de façon conviviale.'],
+  ],
+};
+
+const D3 = 'Voyages, Imprévus & Découvertes';
+const T_SPOTS: SpotTuple[] = TRAVEL_SPOTS.slice(0, 6);
+
+const rawSpecs: Array<{
+  id: number;
+  titleFr: string;
+  titleEn: string;
+  summaryFr: string;
+  subThemes: [string, string, string, string, string, string];
+  place: [string, string];
+  role: [string, string];
+  action: [string, string];
+  topic: [string, string];
+  packs: [RawVocab[], RawVocab[], RawVocab[], RawVocab[], RawVocab[], RawVocab[]];
+}> = [
+  {
+    id: 332,
+    titleFr: 'Voyager en solo et faire des rencontres : nuances culturelles et savoir-vivre sur place',
+    titleEn: 'Solo Travel and Meeting People: Cultural Nuances and Local Etiquette',
+    summaryFr: 'Voyager seul(e) en pays anglophone avec aisance B2 : engager la conversation naturellement, respecter les usages locaux et partager des rencontres authentiques.',
+    subThemes: ['Engager l’échange sans forcer', 'Lire les codes locaux et la politesse', 'S’adapter aux usages de table et pourboires', 'Garder confiance et prudence en solo', 'Éviter les petits impairs culturels', 'Tisser des rencontres mémorables'],
+    place: ['while travelling solo abroad', 'en voyage solo à l’étranger'],
+    role: ['fellow traveller', 'compagnon de voyage'],
+    action: ['meeting locals thoughtfully while solo', 'faire des rencontres respectueuses en solo'],
+    topic: ['solo travel etiquette', 'le savoir-vivre du voyage en solo'],
+    packs: [P.solo_travel, B2E_TRAVEL_PACKS.b2e_etiquette, B2E_TRAVEL_PACKS.b2e_mindful, P.city_exploration, P.travel_food, B2E_TRAVEL_PACKS.b2e_story],
+  },
+  {
+    id: 336,
+    titleFr: 'Partir en voyage écoresponsable : nuances culturelles et savoir-vivre sur place',
+    titleEn: 'Sustainable and Mindful Travel: Cultural Nuances and Local Etiquette',
+    summaryFr: 'Voyager sobrement et respectueusement en anglais B2 : privilégier le train, soutenir les artisans locaux et respecter nature et traditions.',
+    subThemes: ['Choisir un itinéraire lent et sobre', 'Soutenir les commerces et hôtes locaux', 'Respecter les sentiers et espaces naturels', 'S’adapter aux coutumes de chaque région', 'Réduire ses déchets en déplacement', 'Partager une éthique de voyage positif'],
+    place: ['on a mindful rail journey', 'lors d’un voyage écoresponsable'],
+    role: ['eco-lodge host', 'hôte d’hébergement durable'],
+    action: ['practising mindful, respectful travel', 'pratiquer un voyage sobre et respectueux'],
+    topic: ['mindful cultural travel', 'le voyage écoresponsable et respectueux'],
+    packs: [P.sustainable_travel, B2E_TRAVEL_PACKS.b2e_mindful, B2E_TRAVEL_PACKS.b2e_etiquette, P.rail_travel, P.nature_hiking, B2E_TRAVEL_PACKS.b2e_reflection],
+  },
+  {
+    id: 345,
+    titleFr: 'Réserver une excursion ou une visite guidée : nuances culturelles et savoir-vivre sur place',
+    titleEn: 'Booking Tours and Guided Visits: Cultural Nuances and Local Etiquette',
+    summaryFr: 'Choisir et vivre une visite guidée enrichissante en anglais B2 : poser des questions pertinentes, respecter les lieux patrimoniaux et remercier son guide.',
+    subThemes: ['Choisir une visite en petit groupe', 'Comprendre consignes et ponctualité', 'Poser des questions curieuses au guide', 'Respecter les lieux historiques et photos', 'Échanger avec les autres visiteurs', 'Valoriser le travail du guide local'],
+    place: ['on a guided cultural walk', 'lors d’une visite guidée'],
+    role: ['local tour guide', 'guide local'],
+    action: ['making the most of guided visits', 'profiter pleinement d’une visite guidée'],
+    topic: ['guided tours and local etiquette', 'les visites guidées et le savoir-vivre local'],
+    packs: [P.city_exploration, B2E_TRAVEL_PACKS.b2e_etiquette, P.itinerary_plan, B2E_TRAVEL_PACKS.b2e_mindful, P.travel_shopping, B2E_TRAVEL_PACKS.b2e_reflection],
+  },
+  {
+    id: 349,
+    titleFr: 'Raconter un voyage mémorable et ses anecdotes : nuances culturelles et savoir-vivre sur place',
+    titleEn: 'Telling Memorable Travel Stories: Cultural Nuances and Local Etiquette',
+    summaryFr: 'Partager des récits de voyage captivants en anglais B2 en mettant en valeur les usages locaux, les détours inattendus et les rencontres humaines.',
+    subThemes: ['Placer le décor et l’atmosphère', 'Raconter un détour imprévu avec humour', 'Évoquer une coutume locale surprenante', 'Mettre en lumière l’hospitalité reçue', 'Nuancer ses comparaisons culturelles', 'Conclure sur ce que le voyage a changé'],
+    place: ['at dinner with friends after a trip', 'entre amis au retour de voyage'],
+    role: ['curious listener', 'ami curieux de votre voyage'],
+    action: ['sharing vivid cross-cultural travel stories', 'raconter des anecdotes culturelles de voyage'],
+    topic: ['cultural travel storytelling', 'le récit culturel d’un voyage'],
+    packs: [P.travel_stories, B2E_TRAVEL_PACKS.b2e_story, B2E_TRAVEL_PACKS.b2e_etiquette, B2E_TRAVEL_PACKS.b2e_reflection, P.jetlag_customs, P.travel_food],
+  },
+  {
+    id: 353,
+    titleFr: 'Gérer un vol annulé ou retardé : partager ses impressions et conseils de retour',
+    titleEn: 'Handling a Cancelled or Delayed Flight: Sharing Impressions Back Home',
+    summaryFr: 'Débriefer un imprévu aérien en anglais B2 : raconter comment vous avez gardé votre calme, expliquer vos droits et conseiller vos proches.',
+    subThemes: ['Raconter le déroulé d’un vol perturbé', 'Expliquer les démarches d’indemnisation', 'Partager ses réflexes calmes au comptoir', 'Transformer l’attente en bon souvenir', 'Conseiller sur assurances et réservations', 'Relativiser l’incident avec le recul'],
+    place: ['when debriefing a travel hiccup', 'en racontant un imprévu aérien au retour'],
+    role: ['airline passenger', 'voyageur expérimenté'],
+    action: ['sharing flight-disruption advice back home', 'partager ses conseils après un vol retardé'],
+    topic: ['flight-delay lessons and advice', 'les leçons tirées d’un imprévu aérien'],
+    packs: [P.flight_disruption, P.airport_smooth, P.luggage_issues, B2E_TRAVEL_PACKS.b2e_story, B2E_TRAVEL_PACKS.b2e_reflection, P.travel_stories],
+  },
+  {
+    id: 357,
+    titleFr: 'Louer une voiture et conduire à l’étranger : partager ses impressions et conseils de retour',
+    titleEn: 'Renting a Car and Driving Abroad: Sharing Impressions Back Home',
+    summaryFr: 'Partager ses conseils pratiques après un séjour en voiture à l’étranger en anglais B2 : conduite à gauche, assurances, routes scéniques et péages.',
+    subThemes: ['Raconter la prise en main du véhicule', 'Expliquer les différences de conduite', 'Conseiller sur assurances et cautions', 'Recommander les plus belles routes', 'Gérer stationnement et pleins sans stress', 'Résumer ce qui vaut vraiment le coup'],
+    place: ['when sharing road advice with friends', 'en conseillant un proche sur la conduite à l’étranger'],
+    role: ['experienced driver', 'conducteur habitué aux voyages'],
+    action: ['giving practical driving-abroad tips', 'donner des conseils de conduite à l’étranger'],
+    topic: ['driving abroad impressions', 'les impressions de conduite à l’étranger'],
+    packs: [P.car_rental, P.road_trip, P.travel_weather_gear, B2E_TRAVEL_PACKS.b2e_reflection, B2E_TRAVEL_PACKS.b2e_story, P.budget_travel],
+  },
+  {
+    id: 361,
+    titleFr: 'Échanger avec les habitants en voyage : partager ses impressions et conseils de retour',
+    titleEn: 'Chatting with Locals While Travelling: Sharing Impressions Back Home',
+    summaryFr: 'Raconter ses plus beaux échanges avec les habitants en anglais B2 et partager des astuces pour sortir des circuits touristiques classiques.',
+    subThemes: ['Décrire l’accueil reçu sur place', 'Rapporter une conversation marquante', 'Expliquer comment briser la glace', 'Partager de bonnes adresses locales', 'Comparer les styles de politesse', 'Encourager la curiosité bienveillante'],
+    place: ['over coffee back home', 'autour d’un café au retour'],
+    role: ['friend planning a trip', 'ami préparant son voyage'],
+    action: ['recounting authentic chats with locals', 'raconter ses échanges avec les habitants'],
+    topic: ['meaningful local connections', 'les échanges humains en voyage'],
+    packs: [B2E_TRAVEL_PACKS.b2e_story, B2E_TRAVEL_PACKS.b2e_etiquette, B2E_TRAVEL_PACKS.b2e_mindful, P.city_exploration, P.travel_food, B2E_TRAVEL_PACKS.b2e_reflection],
+  },
+  {
+    id: 370,
+    titleFr: 'Planifier un road-trip indépendant : partager ses impressions et conseils de retour',
+    titleEn: 'Planning an Independent Road Trip: Sharing Impressions Back Home',
+    summaryFr: 'Faire le bilan vivant d’un road-trip en anglais B2 : rythme des étapes, budgets réels, coups de cœur imprévus et conseils d’itinéraire.',
+    subThemes: ['Évaluer le rythme et les distances', 'Décrire ses étapes coups de cœur', 'Partager les imprévus devenus drôles', 'Estimer le budget réel du trajet', 'Conseiller sur la meilleure saison', 'Transmettre ses meilleures adresses'],
+    place: ['when reviewing a road-trip itinerary', 'en faisant le bilan d’un road-trip'],
+    role: ['road-trip companion', 'compagnon de road-trip'],
+    action: ['reviewing a road trip with helpful tips', 'faire le bilan pratique d’un road-trip'],
+    topic: ['independent road-trip lessons', 'le retour d’expérience d’un road-trip'],
+    packs: [P.road_trip, P.itinerary_plan, P.car_rental, P.budget_travel, B2E_TRAVEL_PACKS.b2e_reflection, B2E_TRAVEL_PACKS.b2e_story],
+  },
+  {
+    id: 374,
+    titleFr: 'Réagir face à un vol ou une perte de passeport : partager ses impressions et conseils de retour',
+    titleEn: 'Dealing with Theft or a Lost Passport: Sharing Impressions Back Home',
+    summaryFr: 'Raconter comment on a géré une perte de papiers ou un incident à l’étranger en anglais B2 et partager ses conseils de prévention concrets.',
+    subThemes: ['Raconter l’incident sans dramatiser', 'Expliquer les démarches au consulat', 'Souligner l’aide reçue sur place', 'Partager ses précautions indispensables', 'Gérer l’assurance voyage au retour', 'Tirer des réflexes utiles pour la suite'],
+    place: ['when giving travel-safety advice', 'en partageant ses conseils de prévention'],
+    role: ['travel adviser', 'voyageur averti'],
+    action: ['sharing practical travel-incident lessons', 'partager les réflexes après une perte de papiers'],
+    topic: ['handling lost documents calmly', 'la gestion sereine d’une perte de papiers'],
+    packs: [P.lost_essentials, P.customs_border, P.travel_health, B2E_TRAVEL_PACKS.b2e_story, B2E_TRAVEL_PACKS.b2e_reflection, P.airport_smooth],
+  },
+  {
+    id: 378,
+    titleFr: 'Découvrir la cuisine de rue et les marchés : partager ses impressions et conseils de retour',
+    titleEn: 'Exploring Street Food and Local Markets: Sharing Impressions Back Home',
+    summaryFr: 'Décrire avec gourmandise ses découvertes culinaires de voyage en anglais B2 : marchés animés, spécialités de rue, saveurs et adresses incontournables.',
+    subThemes: ['Décrire l’ambiance des marchés locaux', 'Évoquer textures, épices et parfums', 'Recommander une spécialité abordable', 'Raconter un échange avec un commerçant', 'Conseiller sur les horaires et choix', 'Reproduire une recette au retour'],
+    place: ['around a dinner table back home', 'à table au retour de voyage'],
+    role: ['food-loving friend', 'ami gourmand'],
+    action: ['describing street-food discoveries', 'raconter ses découvertes de cuisine de rue'],
+    topic: ['culinary travel impressions', 'les souvenirs gourmands de voyage'],
+    packs: [P.travel_food, P.travel_shopping, P.city_exploration, B2E_TRAVEL_PACKS.b2e_etiquette, B2E_TRAVEL_PACKS.b2e_reflection, B2E_TRAVEL_PACKS.b2e_story],
+  },
+  {
+    id: 382,
+    titleFr: 'Voyager en solo et faire des rencontres : partager ses impressions et conseils de retour',
+    titleEn: 'Solo Travel and Meeting People: Sharing Impressions Back Home',
+    summaryFr: 'Raconter ce qu’apporte un voyage en solo en anglais B2 : liberté de rythme, confiance gagnée, anecdotes sociales et conseils rassurants.',
+    subThemes: ['Expliquer le plaisir du rythme libre', 'Raconter ses plus belles rencontres', 'Rassurer quelqu’un qui hésite à partir seul', 'Partager des astuces d’hébergement convivial', 'Parler de ce qu’on apprend sur soi', 'Recommander des destinations accueillantes'],
+    place: ['when encouraging a first-time solo traveller', 'en conseillant un futur voyageur solo'],
+    role: ['curious friend', 'ami tenté par le voyage solo'],
+    action: ['sharing honest solo-travel reflections', 'partager un retour sincère sur le voyage solo'],
+    topic: ['solo-travel insights back home', 'le bilan d’un voyage en solo'],
+    packs: [P.solo_travel, B2E_TRAVEL_PACKS.b2e_reflection, B2E_TRAVEL_PACKS.b2e_story, P.holiday_stay, P.budget_travel, B2E_TRAVEL_PACKS.b2e_mindful],
+  },
+  {
+    id: 386,
+    titleFr: 'Partir en voyage écoresponsable : partager ses impressions et conseils de retour',
+    titleEn: 'Sustainable and Mindful Travel: Sharing Impressions Back Home',
+    summaryFr: 'Partager son retour d’expérience après un voyage bas-carbone en anglais B2 : trains panoramiques, étapes longues, budget maîtrisé et vraie déconnexion.',
+    subThemes: ['Vanter les trajets en train et ferry', 'Montrer qu’aller moins vite enrichit le séjour', 'Recommander des adresses indépendantes', 'Comparer coûts et confort au retour', 'Évoquer la reconnexion à la nature', 'Inspirer sans jamais faire la leçon'],
+    place: ['in a conversation about slow travel', 'lors d’un échange sur le voyage lent'],
+    role: ['fellow slow traveller', 'amateur de voyage lent'],
+    action: ['sharing sustainable-travel takeaways', 'partager son bilan de voyage écoresponsable'],
+    topic: ['slow-travel reflections', 'le bilan d’un voyage lent et durable'],
+    packs: [P.sustainable_travel, B2E_TRAVEL_PACKS.b2e_mindful, P.rail_travel, P.ferry_island, B2E_TRAVEL_PACKS.b2e_reflection, P.nature_hiking],
+  },
+  {
+    id: 395,
+    titleFr: 'Réserver une excursion ou une visite guidée : partager ses impressions et conseils de retour',
+    titleEn: 'Booking Tours and Guided Visits: Sharing Impressions Back Home',
+    summaryFr: 'Évaluer et recommander des excursions vécues en anglais B2 : ce qui valait le détour, comment éviter la foule et rédiger un avis nuancé.',
+    subThemes: ['Distinguer les visites vraiment réussies', 'Rédiger un avis constructif et honnête', 'Conseiller les créneaux hors affluence', 'Partager un détail appris grâce au guide', 'Comparer visite guidée et découverte libre', 'Recommander des excursions à des amis'],
+    place: ['when writing reviews or advising friends', 'en rédigeant un avis ou conseillant des amis'],
+    role: ['traveller comparing tours', 'voyageur comparant des excursions'],
+    action: ['reviewing guided tours thoughtfully', 'donner un avis nuancé sur une excursion'],
+    topic: ['honest tour recommendations', 'les recommandations d’excursions au retour'],
+    packs: [B2E_TRAVEL_PACKS.b2e_reflection, P.city_exploration, P.itinerary_plan, P.local_transport, P.travel_stories, B2E_TRAVEL_PACKS.b2e_story],
+  },
+  {
+    id: 399,
+    titleFr: 'Raconter un voyage mémorable et ses anecdotes : partager ses impressions et conseils de retour',
+    titleEn: 'Telling Memorable Travel Stories: Sharing Impressions Back Home',
+    summaryFr: 'Synthétiser un grand voyage en anglais B2 : entrelacer émotions, anecdotes drôles, conseils pratiques et envie de repartir.',
+    subThemes: ['Ouvrir un récit captivant au retour', 'Raconter un contretemps avec autodérision', 'Décrire un paysage ou instant suspendu', 'Partager trois conseils vraiment utiles', 'Répondre aux questions avec spontanéité', 'Clore sur le souvenir le plus précieux'],
+    place: ['at a homecoming get-together', 'lors d’une soirée de retour de voyage'],
+    role: ['close friend', 'ami proche'],
+    action: ['telling unforgettable return-home stories', 'raconter un voyage inoubliable au retour'],
+    topic: ['memorable travel takeaways', 'les grands souvenirs et conseils de voyage'],
+    packs: [P.travel_stories, B2E_TRAVEL_PACKS.b2e_story, B2E_TRAVEL_PACKS.b2e_reflection, P.holiday_stay, P.ferry_island, B2E_TRAVEL_PACKS.b2e_mindful],
+  },
+];
+
+export const BATCH6_B2_TRAVEL: BatchModuleSpec[] = rawSpecs.map((s, idx) =>
+  mkSpec({
+    id: s.id,
+    domain: D3,
+    titleFr: s.titleFr,
+    titleEn: s.titleEn,
+    summaryFr: s.summaryFr,
+    subThemes: s.subThemes,
+    place: s.place,
+    role: s.role,
+    action: s.action,
+    topic: s.topic,
+    objectives: [
+      `Maîtriser 150 expressions B2 (API RP/US) pour ${s.action[1]} avec aisance et finesse culturelle.`,
+      `Utiliser avec naturel les temps du récit, les nuances modales et les tournures idiomatiques de voyage.`,
+      `Jouer 20 dialogues vivants ${s.place[1]} et raconter ses expériences avec rythme.`,
+      `Consolider tous les acquis grâce à 60 exercices progressifs corrigés 1 pour 1.`,
+    ],
+    spots: T_SPOTS,
+    ukUs: [
+      TRAVEL_UK_US[idx % TRAVEL_UK_US.length],
+      TRAVEL_UK_US[(idx + 1) % TRAVEL_UK_US.length],
+      TRAVEL_UK_US[(idx + 2) % TRAVEL_UK_US.length],
+    ],
+    ff: [
+      TRAVEL_FF[idx % TRAVEL_FF.length],
+      TRAVEL_FF[(idx + 1) % TRAVEL_FF.length],
+      TRAVEL_FF[(idx + 2) % TRAVEL_FF.length],
+    ],
+    vocab: assembleVocab(s.packs),
+  })
+);

@@ -1,0 +1,6 @@
+{
+  "name": "Owlyx AI — Studio 800 PDF Anglais Général",
+  "description": "Studio de production étape par étape, de contrôle qualité automatisé et de téléchargement des 800 manuels PDF de 100 pages d'anglais général (A1 à C2) pour francophones.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
